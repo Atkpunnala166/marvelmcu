@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="no-referrer">
+  <title>MCU Order Vault | Avengers Marvel Cinematic Universe Timeline</title>
+  <meta name="description" content="Explore the complete Marvel Cinematic Universe (MCU) movie timeline in release and chronological order across Phase 1 to Phase 6 with full movie details, heroes, infinity stone lore, and watch tracker.">
+  
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="styles.css?v=25.0">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- STARK TECH HUD HEADER -->
+    <header class="stark-header">
+      <div class="hud-top-bar">
+        <div class="hud-status-badge">
+          <span class="pulse-dot"></span>
+          <span>STARK HUD v5.0 • SYSTEM ACTIVE</span>
+        </div>
+        
+        <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+          <!-- User Profile Badge (Visible when logged in) -->
+          <div id="userProfileBadge" class="user-profile-badge" style="display: none;">
+            <span id="userAvatarEmoji">👤</span>
+            <span id="userDisplayName" style="font-weight: bold; color: var(--stark-cyan);">AGENT</span>
+            <button id="signOutBtn" class="sign-out-btn" title="Sign Out">LOGOUT</button>
+          </div>
+
+          <!-- Auth Button (Visible when logged out) -->
+          <button id="openAuthModalBtn" class="auth-btn-header">🔑 SIGN IN / SIGN UP</button>
+
+          <!-- Sound Toggle -->
+          <button id="soundToggleBtn" class="sound-toggle-btn">🔊 SOUND: ON</button>
+        </div>
+      </div>
+
+      <div class="hero-title-container">
+        <div class="marvel-badge">MARVEL STUDIOS</div>
+        <h1 class="main-title">CINEMATIC UNIVERSE</h1>
+        <p class="subtitle">Complete MCU Movie Timeline • Phase 1 through Phase 6</p>
+        
+        <!-- Infinity Stones Interactive Glow Row -->
+        <div class="infinity-stones-bar">
+          <div class="stone stone-space" data-stone="Space Stone (Tesseract)"></div>
+          <div class="stone stone-mind" data-stone="Mind Stone (Scepter/Vision)"></div>
+          <div class="stone stone-reality" data-stone="Reality Stone (Aether)"></div>
+          <div class="stone stone-power" data-stone="Power Stone (Orb)"></div>
+          <div class="stone stone-time" data-stone="Time Stone (Eye of Agamotto)"></div>
+          <div class="stone stone-soul" data-stone="Soul Stone (Vormir)"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- AVENGERS: DOOMSDAY LIVE COUNTDOWN HERO BANNER -->
+    <section class="doomsday-countdown-banner">
+      <div class="doomsday-glow-overlay"></div>
+      <div class="doomsday-banner-content">
+        <div class="doomsday-title-group">
+          <span class="doomsday-live-pill">🔴 LIVE COUNTDOWN</span>
+          <h2 class="doomsday-banner-heading">AVENGERS: DOOMSDAY</h2>
+          <p class="doomsday-banner-sub">VICTOR VON DOOM IS COMING • DECEMBER 18, 2026</p>
+        </div>
+
+        <div class="doomsday-clock-container">
+          <div class="clock-unit">
+            <span id="doomDays" class="clock-num">000</span>
+            <span class="clock-label">DAYS</span>
+          </div>
+          <span class="clock-colon">:</span>
+          <div class="clock-unit">
+            <span id="doomHours" class="clock-num">00</span>
+            <span class="clock-label">HOURS</span>
+          </div>
+          <span class="clock-colon">:</span>
+          <div class="clock-unit">
+            <span id="doomMins" class="clock-num">00</span>
+            <span class="clock-label">MINS</span>
+          </div>
+          <span class="clock-colon">:</span>
+          <div class="clock-unit">
+            <span id="doomSecs" class="clock-num">00</span>
+            <span class="clock-label">SECS</span>
+          </div>
+        </div>
+
+        <div class="doomsday-actions">
+          <a href="https://youtu.be/irVNGjRFZGk?si=_wYgvJ1YVT-DwyKP" target="_blank" rel="noopener noreferrer" class="doomsday-trailer-btn">▶ TRAILER</a>
+          <button id="doomsdayDetailsBtn" class="doomsday-details-btn">DETAILS &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHASE 6 UPCOMING MOVIES SLATE SECTION -->
+    <section class="phase6-slate-banner">
+      <div class="phase6-slate-header">
+        <span class="phase6-badge">⚡ MCU PHASE 6 UPCOMING SLATE</span>
+        <h3 class="phase6-heading">OFFICIAL RELEASE SCHEDULE</h3>
+      </div>
+      <div class="phase6-slate-grid">
+        <div class="phase6-card" data-movie-id="spider-man-brand-new-day">
+          <div class="phase6-date-badge">📅 JULY 31, 2026</div>
+          <div class="phase6-card-title">Spider-Man: Brand New Day</div>
+          <div class="phase6-card-sub">Tom Holland • Directed by Destin Daniel Cretton</div>
+          <div class="phase6-view-btn">VIEW DETAILS &rarr;</div>
+        </div>
+        <div class="phase6-card featured" data-movie-id="avengers-doomsday">
+          <div class="phase6-date-badge">📅 DECEMBER 18, 2026</div>
+          <div class="phase6-card-title">Avengers: Doomsday</div>
+          <div class="phase6-card-sub">Robert Downey Jr. (Dr. Doom) • Russo Brothers</div>
+          <div class="phase6-view-btn">VIEW DETAILS &rarr;</div>
+        </div>
+        <div class="phase6-card" data-movie-id="avengers-secret-wars">
+          <div class="phase6-date-badge">📅 DECEMBER 17, 2027</div>
+          <div class="phase6-card-title">Avengers: Secret Wars</div>
+          <div class="phase6-card-sub">Multiverse Grand Finale • Russo Brothers</div>
+          <div class="phase6-view-btn">VIEW DETAILS &rarr;</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WATCH TRACKER DASHBOARD -->
+    <section class="tracker-dashboard">
+      <div class="tracker-info">
+        <div class="tracker-label-row">
+          <span>PROGRESS TRACKER</span>
+          <span id="progressPercent" class="tracker-count">0%</span>
+        </div>
+        <div class="progress-bar-outer">
+          <div id="progressBarInner" class="progress-bar-inner"></div>
+        </div>
+        <div class="tracker-label-row" style="margin-top: 4px;">
+          <span id="watchedCounter">0 / 40 MOVIES WATCHED</span>
+          <span id="storageAccountLabel" style="font-size: 0.75rem; opacity: 0.7;">Auto-saved to local storage</span>
+        </div>
+      </div>
+      <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
+        <button id="headerPartyPopperBtn" class="header-celebrate-btn">🎉 BLAST POPPERS!</button>
+        <button id="resetTrackerBtn" class="reset-tracker-btn">↺ RESET PROGRESS</button>
+      </div>
+    </section>
+
+    <!-- CONTROLS & FILTER SECTION -->
+    <section class="controls-section">
+      <div class="search-sort-bar">
+        <div class="search-box-wrapper">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" class="search-input" placeholder="Search by title, hero (e.g. Iron Man, Spider-Man), director...">
+        </div>
+        <div class="sort-toggle-group">
+          <button class="sort-btn active" data-sort="release">RELEASE ORDER</button>
+          <button class="sort-btn" data-sort="chrono">CHRONOLOGICAL STORY ORDER</button>
+        </div>
+      </div>
+
+      <!-- Phase & Saga Navigation Tabs -->
+      <div class="phase-tabs-container">
+        <button class="phase-tab active" data-phase="all">ALL MOVIES (66)</button>
+        <button class="phase-tab" data-phase="Infinity Saga">INFINITY SAGA</button>
+        <button class="phase-tab" data-phase="Multiverse Saga">MULTIVERSE SAGA</button>
+        <button class="phase-tab mutant-saga-tab" data-phase="Mutant Saga">🧬 THE MUTANT SAGA (UPCOMING)</button>
+        <button class="phase-tab" data-phase="Phase 1">PHASE 1</button>
+        <button class="phase-tab" data-phase="Phase 2">PHASE 2</button>
+        <button class="phase-tab" data-phase="Phase 3">PHASE 3</button>
+        <button class="phase-tab" data-phase="Phase 4">PHASE 4</button>
+        <button class="phase-tab" data-phase="Phase 5">PHASE 5</button>
+        <button class="phase-tab" data-phase="Phase 6">PHASE 6</button>
+        <button class="phase-tab future-tab" data-phase="Phase 7">PHASE 7 (2028-2030)</button>
+        <button class="phase-tab future-tab" data-phase="Phase 8">PHASE 8 (2031-2033)</button>
+        <button class="phase-tab future-tab" data-phase="Phase 9">PHASE 9 (2034-2035+)</button>
+      </div>
+    </section>
+
+    <!-- MOVIES GRID -->
+    <main>
+      <div id="moviesGrid" class="main-movies-container">
+        <!-- Rendered dynamically via app.js -->
+      </div>
+    </main>
+
+    <!-- FOOTER WITH COPYRIGHT ATK GROUP INDIA KERALA KOLLAM -->
+    <footer class="stark-footer">
+      <p class="copyright-notice">© COPYRIGHT ATK GROUP INDIA KERALA KOLLAM. ALL RIGHTS RESERVED.</p>
+      <p style="margin-top: 6px; font-size: 0.75rem; letter-spacing: 1.5px;">AVENGERS INITIATIVE DATABASE • STARK INDUSTRIES HUD ENGINE</p>
+      <p style="margin-top: 4px; font-size: 0.7rem; opacity: 0.55;">Marvel Cinematic Universe data and character trademarks are property of Marvel Studios & Walt Disney Company.</p>
+    </footer>
+
+  </div>
+
+  <!-- STARK TECH USER SIGN IN / SIGN UP MODAL (AUTOMATIC ON OPEN) -->
+  <div id="authModal" class="modal-overlay">
+    <div class="auth-card">
+      <button id="authModalCloseBtn" class="modal-close-btn">&times;</button>
+      
+      <div class="auth-header">
+        <div class="auth-icon">🛡️</div>
+        <h2 class="auth-title">STARK AGENT DATABASE</h2>
+        <p class="auth-subtitle">SIGN UP TO SAVE YOUR MCU WATCH PROGRESS & DATA</p>
+      </div>
+
+      <!-- GOOGLE ONE-CLICK SIGN IN -->
+      <button id="googleSignInBtn" class="google-auth-btn" type="button">
+        <svg class="google-icon" width="18" height="18" viewBox="0 0 18 18">
+          <path fill="#4285F4" d="M17.64 9.2c0-.74-.06-1.28-.19-1.84H9v3.34h4.96c-.1.83-.64 2.08-1.84 2.92l2.84 2.2c1.7-1.57 2.68-3.88 2.68-6.62z"/>
+          <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.84-2.2c-.76.53-1.78.9-3.12.9-2.38 0-4.41-1.57-5.14-3.74L.97 13.04C2.45 15.98 5.48 18 9 18z"/>
+          <path fill="#FBBC05" d="M3.86 10.78c-.18-.54-.28-1.12-.28-1.78s.1-1.24.28-1.78L.97 4.96C.35 6.18 0 7.55 0 9s.35 2.82.97 4.04l2.89-2.26z"/>
+          <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59C13.46.89 11.43 0 9 0 5.48 0 2.45 2.02.97 4.96l2.89 2.26c.73-2.17 2.76-3.64 5.14-3.64z"/>
+        </svg>
+        <span>CONTINUE WITH GOOGLE</span>
+      </button>
+
+      <div class="auth-divider">
+        <span>OR REGISTER EMAIL</span>
+      </div>
+
+      <div class="auth-tab-buttons">
+        <button id="authTabSignUp" class="auth-tab-btn active">CREATE ACCOUNT (SIGN UP)</button>
+        <button id="authTabSignIn" class="auth-tab-btn">AGENT LOGIN (SIGN IN)</button>
+      </div>
+
+      <!-- SIGN UP FORM -->
+      <form id="signUpForm" class="auth-form active">
+        <div class="form-group">
+          <label>Full Agent Name</label>
+          <input type="text" id="signUpName" required placeholder="e.g. Tony Stark, Peter Parker">
+        </div>
+        <div class="form-group">
+          <label>Agent Email / User ID</label>
+          <input type="email" id="signUpEmail" required placeholder="e.g. agent@stark.com">
+        </div>
+        <div class="form-group">
+          <label>Favorite Superhero Alias</label>
+          <input type="text" id="signUpHero" placeholder="e.g. Iron Man, Spider-Man, Thor">
+        </div>
+        <div class="form-group">
+          <label>Secret Passcode</label>
+          <input type="password" id="signUpPassword" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="auth-submit-btn">⚡ REGISTER STARK AGENT ACCOUNT</button>
+      </form>
+
+      <!-- SIGN IN FORM -->
+      <form id="signInForm" class="auth-form" style="display: none;">
+        <div class="form-group">
+          <label>Agent Email / User ID</label>
+          <input type="email" id="signInEmail" required placeholder="e.g. agent@stark.com">
+        </div>
+        <div class="form-group">
+          <label>Secret Passcode</label>
+          <input type="password" id="signInPassword" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="auth-submit-btn">🔑 SIGN IN TO STARK DATABASE</button>
+      </form>
+
+      <div id="authStatusMsg" class="auth-status-msg"></div>
+    </div>
+  </div>
+
+  <!-- MOVIE DETAIL MODAL: 3-COLUMN NO-SCROLL LAYOUT -->
+  <div id="modalOverlay" class="modal-overlay">
+    <div class="modal-card">
+      <button id="modalCloseBtn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+
+      <!-- COL 1: POSTER -->
+      <div class="modal-poster-col">
+        <img id="modalPoster" src="" alt="Movie Poster" class="modal-poster-img" referrerpolicy="no-referrer">
+        <button id="modalWatchBtn" class="toggle-watched-btn">+ MARK AS WATCHED</button>
+      </div>
+
+      <!-- COL 2: MAIN DETAILS -->
+      <div class="modal-info-col">
+        <div>
+          <div class="modal-header-meta">
+            <span id="modalPhase" style="font-weight:bold;">PHASE 1</span>
+            <span style="opacity:0.4;">•</span>
+            <span id="modalSaga" class="modal-saga-badge">THE INFINITY SAGA</span>
+          </div>
+          <h2 id="modalTitle" class="modal-title">Movie Title</h2>
+        </div>
+
+        <div id="modalUpcomingBanner" class="upcoming-heading-banner" style="display:none;">
+          ⚡ UPCOMING MCU MOVIE EVENT
+        </div>
+
+        <p id="modalSynopsis" class="modal-synopsis">Synopsis here...</p>
+
+        <div class="modal-details-grid">
+          <div>
+            <div class="detail-item-title">Release Date</div>
+            <div id="modalRelease" class="detail-item-value">-</div>
+          </div>
+          <div>
+            <div class="detail-item-title">Runtime</div>
+            <div id="modalDuration" class="detail-item-value">-</div>
+          </div>
+          <div>
+            <div class="detail-item-title">Director</div>
+            <div id="modalDirector" class="detail-item-value">-</div>
+          </div>
+          <div>
+            <div class="detail-item-title">Box Office</div>
+            <div id="modalBoxOffice" class="detail-item-value">-</div>
+          </div>
+          <div>
+            <div class="detail-item-title">Villain</div>
+            <div id="modalVillain" class="detail-item-value">-</div>
+          </div>
+          <div>
+            <div class="detail-item-title">Key Superheroes</div>
+            <div id="modalHeroes" class="detail-item-value">-</div>
+          </div>
+          <div style="grid-column:1/-1;">
+            <div class="detail-item-title">Infinity Stone / Multiverse Connection</div>
+            <div id="modalInfinity" class="detail-item-value" style="color:var(--sky-cyan);font-weight:600;">-</div>
+          </div>
+        </div>
+
+        <!-- THREE RATINGS PANEL -->
+        <div>
+          <div class="detail-item-title" style="margin-bottom:0.4rem;">⭐ CRITIC &amp; COMMUNITY RATINGS</div>
+          <div class="ratings-three-panel">
+            <div class="rating-badge-item">
+              <span class="rating-icon">🟡 IMDb</span>
+              <span id="modalRatingImdb" class="rating-score-red">-</span>
+            </div>
+            <div class="rating-badge-item">
+              <span class="rating-icon">🍅 Rotten Tomatoes</span>
+              <span id="modalRatingRt" class="rating-score-red">-</span>
+            </div>
+            <div class="rating-badge-item">
+              <span class="rating-icon">🟢 Letterboxd</span>
+              <span id="modalRatingLb" class="rating-score-red">-</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- STREAMING & TRAILER MEDIA PANEL -->
+        <div class="modal-media-section">
+          <div class="detail-item-title">🎬 OFFICIAL TRAILERS &amp; MOVIE LINKS</div>
+          <div class="media-actions-row">
+            <a id="modalTrailerBtn" href="#" target="_blank" rel="noopener noreferrer" class="modal-media-btn trailer-btn">
+              <span class="btn-icon">▶</span>
+              <span>TRAILER</span>
+            </a>
+            <a id="modalWatchMovieBtn" href="#" target="_blank" rel="noopener noreferrer" class="modal-media-btn stream-btn">
+              <span class="btn-icon">🍿</span>
+              <span>OFFICIAL MOVIE PAGE</span>
+            </a>
+          </div>
+          <div class="stream-platforms-wrapper">
+            <div id="modalPlatformsList" class="platforms-badges-row">
+              <!-- Dynamically populated inline -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 3: KEY STORY HIGHLIGHTS — always visible on right -->
+      <div class="modal-highlights-col">
+        <div class="key-highlights-box">
+          <div class="key-highlights-title">⚡ KEY STORY HIGHLIGHTS</div>
+          <ul id="modalHighlights" class="key-highlights-list"></ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- CONGRATULATIONS MCU COMPLETION CELEBRATION MODAL -->
+  <div id="celebrationModal" class="celebration-overlay">
+    <div class="celebration-card">
+      <button id="closeCelebrationBtn" class="modal-close-btn" style="top: 1rem; right: 1rem;">&times;</button>
+      
+      <div class="popper-emoji-blast">🎉 💥 🎉</div>
+      
+      <h2 class="celebration-title">SUCCESSFULLY COMPLETED MCU!</h2>
+      <p class="celebration-subtitle">MARVEL CINEMATIC UNIVERSE MASTER CHAMPION</p>
+      
+      <div class="celebration-desc">
+        Congratulations! You have officially watched <strong>all 40 MCU Movies</strong> from <em>Iron Man (2008)</em> all the way through <em>Avengers: Secret Wars</em>! You are a true Earth's Mightiest Hero!
+      </div>
+
+      <div class="celebration-stones-row">
+        <span class="c-stone" style="color: #00b4d8; text-shadow: 0 0 10px #00b4d8;">💎 Space</span>
+        <span class="c-stone" style="color: #ffd166; text-shadow: 0 0 10px #ffd166;">💎 Mind</span>
+        <span class="c-stone" style="color: #e63946; text-shadow: 0 0 10px #e63946;">💎 Reality</span>
+        <span class="c-stone" style="color: #7209b7; text-shadow: 0 0 10px #7209b7;">💎 Power</span>
+        <span class="c-stone" style="color: #2a9d8f; text-shadow: 0 0 10px #2a9d8f;">💎 Time</span>
+        <span class="c-stone" style="color: #f77f00; text-shadow: 0 0 10px #f77f00;">💎 Soul</span>
+      </div>
+
+      <div style="display: flex; gap: 1rem; justify-content: center; width: 100%; margin-top: 1.2rem;">
+        <button id="celebrateAgainBtn" class="celebration-btn">🎉 BLAST CONFETTI AGAIN!</button>
+        <button id="dismissCelebrationBtn" class="celebration-btn secondary">CLOSE CELEBRATION</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFETTI PARTY POPPER CANVAS OVERLAY -->
+  <canvas id="celebrationCanvas" class="celebration-canvas"></canvas>
+
+  <!-- JavaScript Modules with Cache Busting v22.0 -->
+  <script src="data.js?v=25.0"></script>
+  <script src="posters.js?v=25.0"></script>
+  <script src="app.js?v=25.0"></script>
+</body>
+</html>
