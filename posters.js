@@ -82,6 +82,9 @@ const PosterGenerator = {
                '<rect x="70" y="72" width="24" height="16" rx="3" fill="#000000"/>' +
                '<rect x="106" y="72" width="24" height="16" rx="3" fill="#000000"/>' +
                '<path d="M82 115 L118 115 M88 132 H112" stroke="#000000" stroke-width="4.5"/>';
+      case "VISION_MIND":
+        return '<polygon points="100,45 125,100 100,155 75,100" fill="' + c2 + '" stroke="' + c1 + '" stroke-width="5"/>' +
+               '<circle cx="100" cy="100" r="16" fill="#ffd166"/>';
       default:
         return '<circle cx="100" cy="100" r="58" fill="none" stroke="' + c1 + '" stroke-width="6"/>' +
                '<polygon points="100,45 116,82 152,82 122,105 136,142 100,120 64,142 78,105 48,82 84,82" fill="' + c2 + '"/>';

@@ -820,7 +820,8 @@ class MCUApp {
         const backupPoster = movie.posterUrlBackup || fallbackVector;
         const orderLabel = this.activeSort === "chrono" ? `CHRONO #${movie.chronoOrder}` : `RELEASE #${movie.releaseOrder}`;
 
-        const isMutantConcept = movie.phase === "Phase 7" || movie.phase === "Phase 8" || movie.phase === "Phase 9";
+        const fullPosterIds = ["ghost-rider-mcu", "black-panther-wakanda-reborn", "vision-quest"];
+        const isMutantConcept = (movie.phase === "Phase 7" || movie.phase === "Phase 8" || movie.phase === "Phase 9") && !fullPosterIds.includes(movie.id);
         const card = document.createElement("div");
         card.className = `movie-card ${isWatched ? "watched" : ""} ${isUpcoming ? "is-upcoming" : ""} ${isMutantConcept ? "is-mutant-concept" : ""}`;
         card.dataset.id = movie.id;
