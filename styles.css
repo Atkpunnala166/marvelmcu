@@ -2379,4 +2379,144 @@ body::after {
   color: #ffffff;
 }
 
+/* ==========================================================================
+   THEATRICAL RE-RELEASE STARK HUD STYLES
+   ========================================================================== */
+.phase-tab.rerelease-tab {
+  border-color: var(--molten-gold) !important;
+  color: var(--molten-gold) !important;
+  background: rgba(255, 190, 11, 0.12) !important;
+  box-shadow: 0 0 14px rgba(255, 190, 11, 0.3) !important;
+}
+
+.phase-tab.rerelease-tab:hover,
+.phase-tab.rerelease-tab.active {
+  background: linear-gradient(135deg, #ffbe0b 0%, #f72585 100%) !important;
+  color: #000000 !important;
+  font-weight: 900 !important;
+  box-shadow: 0 0 24px rgba(255, 190, 11, 0.6) !important;
+}
+
+.rerelease-badge-card {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: linear-gradient(135deg, rgba(255, 190, 11, 0.95), rgba(247, 37, 133, 0.95));
+  color: #000000;
+  font-family: var(--font-tech);
+  font-size: 0.65rem;
+  font-weight: 900;
+  padding: 3px 8px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+  box-shadow: 0 0 12px rgba(255, 190, 11, 0.6);
+  z-index: 5;
+}
+
+/* Modal Re-Release Stark HUD Box */
+.modal-rerelease-box {
+  background: linear-gradient(135deg, rgba(35, 14, 60, 0.95), rgba(15, 6, 30, 0.95));
+  border: 1.5px solid var(--molten-gold);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.2rem;
+  box-shadow: 0 0 20px rgba(255, 190, 11, 0.25), inset 0 0 15px rgba(255, 190, 11, 0.08);
+  position: relative;
+  overflow: hidden;
+}
+
+.modal-rerelease-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--molten-gold), var(--magenta-neon), var(--sky-cyan));
+}
+
+.rerelease-header-badge {
+  display: inline-block;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  font-weight: 900;
+  letter-spacing: 1.5px;
+  color: #000000;
+  background: var(--molten-gold);
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 0.5rem;
+  box-shadow: 0 0 10px rgba(255, 190, 11, 0.5);
+}
+
+.rerelease-title {
+  font-family: var(--font-heading);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #ffffff;
+  margin-bottom: 0.4rem;
+  text-shadow: 0 0 10px rgba(255, 190, 11, 0.3);
+}
+
+.rerelease-meta-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  margin-bottom: 0.6rem;
+}
+
+.rerelease-date {
+  color: var(--sky-cyan);
+  font-weight: 700;
+}
+
+.rerelease-record {
+  color: var(--molten-gold);
+  font-weight: 800;
+  text-shadow: 0 0 8px rgba(255, 190, 11, 0.5);
+}
+
+.rerelease-notes {
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  margin-bottom: 0.8rem;
+  border-left: 2px solid var(--magenta-neon);
+  padding-left: 0.6rem;
+}
+
+.rerelease-bonus-heading {
+  font-family: var(--font-tech);
+  font-size: 0.73rem;
+  font-weight: 800;
+  color: var(--molten-gold);
+  letter-spacing: 1.2px;
+  margin-bottom: 0.4rem;
+}
+
+.rerelease-bonus-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.rerelease-bonus-list li {
+  font-size: 0.8rem;
+  color: var(--text-main);
+  position: relative;
+  padding-left: 1.2rem;
+  margin-bottom: 0.35rem;
+  line-height: 1.35;
+}
+
+.rerelease-bonus-list li::before {
+  content: '✦';
+  position: absolute;
+  left: 0;
+  color: var(--magenta-neon);
+  font-size: 0.75rem;
+}
+
 

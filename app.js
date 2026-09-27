@@ -62,6 +62,14 @@ class MCUApp {
     this.modalWatchBtn = document.getElementById("modalWatchBtn");
     this.modalUpcomingBanner = document.getElementById("modalUpcomingBanner");
 
+    // Modal Re-Release References
+    this.modalReReleaseSection = document.getElementById("modalReReleaseSection");
+    this.modalReReleaseTitle = document.getElementById("modalReReleaseTitle");
+    this.modalReReleaseDate = document.getElementById("modalReReleaseDate");
+    this.modalReReleaseBoxOffice = document.getElementById("modalReReleaseBoxOffice");
+    this.modalReReleaseNotes = document.getElementById("modalReReleaseNotes");
+    this.modalReReleaseBonusList = document.getElementById("modalReReleaseBonusList");
+
     // Three Rating Panel References
     this.modalRatingImdb = document.getElementById("modalRatingImdb");
     this.modalRatingRt = document.getElementById("modalRatingRt");
@@ -718,7 +726,9 @@ class MCUApp {
     let list = [...this.movies];
 
     if (this.activePhase !== "all") {
-      if (this.activePhase === "Infinity Saga") {
+      if (this.activePhase === "re-release") {
+        list = list.filter((m) => Boolean(m.reRelease && m.reRelease.hasReRelease));
+      } else if (this.activePhase === "Infinity Saga") {
         list = list.filter((m) => m.saga === "The Infinity Saga");
       } else if (this.activePhase === "Multiverse Saga") {
         list = list.filter((m) => m.saga === "The Multiverse Saga");
@@ -735,7 +745,11 @@ class MCUApp {
         const heroMatch = m.heroes.some((h) => h.toLowerCase().includes(this.searchQuery));
         const directorMatch = m.director.toLowerCase().includes(this.searchQuery);
         const phaseMatch = m.phase.toLowerCase().includes(this.searchQuery);
-        return titleMatch || heroMatch || directorMatch || phaseMatch;
+        const reReleaseMatch = m.reRelease ? (
+          (m.reRelease.editionName || "").toLowerCase().includes(this.searchQuery) ||
+          (m.reRelease.notes || "").toLowerCase().includes(this.searchQuery)
+        ) : false;
+        return titleMatch || heroMatch || directorMatch || phaseMatch || reReleaseMatch;
       });
     }
 
@@ -826,11 +840,13 @@ class MCUApp {
         card.className = `movie-card ${isWatched ? "watched" : ""} ${isUpcoming ? "is-upcoming" : ""} ${isMutantConcept ? "is-mutant-concept" : ""}`;
         card.dataset.id = movie.id;
 
+        const hasReRelease = Boolean(movie.reRelease && movie.reRelease.hasReRelease);
+
         card.innerHTML = `
           <div class="movie-poster-container">
             <img src="${primaryPoster}" alt="${movie.title}" class="movie-poster-img" loading="lazy" referrerpolicy="no-referrer" data-backup="${backupPoster}" data-vector="${fallbackVector}" onerror="if(!this.dataset.triedBackup){this.dataset.triedBackup='true'; this.src=this.dataset.backup;}else{this.onerror=null; this.src=this.dataset.vector;}">
             <div class="order-number-badge">${orderLabel}</div>
-            ${isUpcoming ? `<div class="upcoming-badge-card">⚡ UPCOMING</div>` : `<div class="watched-badge">✓</div>`}
+            ${hasReRelease ? `<div class="rerelease-badge-card">🎟️ RE-RELEASE</div>` : (isUpcoming ? `<div class="upcoming-badge-card">⚡ UPCOMING</div>` : `<div class="watched-badge">✓</div>`)}
           </div>
           <div class="movie-card-content">
             <div>
@@ -970,6 +986,22 @@ class MCUApp {
       this.modalHighlights.innerHTML = movie.keyPoints
         .map((point) => `<li>${point}</li>`)
         .join("");
+    }
+
+    if (this.modalReReleaseSection) {
+      if (movie.reRelease && movie.reRelease.hasReRelease) {
+        this.modalReReleaseSection.style.display = "block";
+        if (this.modalReReleaseTitle) this.modalReReleaseTitle.textContent = movie.reRelease.editionName || "Theatrical Re-Release";
+        if (this.modalReReleaseDate) this.modalReReleaseDate.textContent = `📅 ${movie.reRelease.reReleaseDate || movie.releaseDate}`;
+        if (this.modalReReleaseBoxOffice) this.modalReReleaseBoxOffice.textContent = `💰 ${movie.reRelease.boxOfficeTotal || movie.boxOffice}`;
+        if (this.modalReReleaseNotes) this.modalReReleaseNotes.textContent = movie.reRelease.notes || "";
+        if (this.modalReReleaseBonusList) {
+          const listItems = movie.reRelease.bonusContent || [];
+          this.modalReReleaseBonusList.innerHTML = listItems.map((item) => `<li>${item}</li>`).join("");
+        }
+      } else {
+        this.modalReReleaseSection.style.display = "none";
+      }
     }
 
     this.updateModalWatchBtn(movie.id);

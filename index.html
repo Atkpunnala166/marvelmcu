@@ -159,6 +159,7 @@
       <!-- Phase & Saga Navigation Tabs -->
       <div class="phase-tabs-container">
         <button class="phase-tab active" data-phase="all">ALL MOVIES (66)</button>
+        <button class="phase-tab rerelease-tab" data-phase="re-release">🎟️ RE-RELEASE EDITIONS</button>
         <button class="phase-tab" data-phase="Infinity Saga">INFINITY SAGA</button>
         <button class="phase-tab" data-phase="Multiverse Saga">MULTIVERSE SAGA</button>
         <button class="phase-tab mutant-saga-tab" data-phase="Mutant Saga">🧬 THE MUTANT SAGA (UPCOMING)</button>
@@ -358,8 +359,23 @@
         </div>
       </div>
 
-      <!-- COL 3: KEY STORY HIGHLIGHTS — always visible on right -->
+      <!-- COL 3: KEY STORY HIGHLIGHTS & RE-RELEASE LORE — visible on right -->
       <div class="modal-highlights-col">
+        <!-- RE-RELEASE SPECIAL EDITION HUD BOX (Shown if movie has theatrical re-release) -->
+        <div id="modalReReleaseSection" class="modal-rerelease-box" style="display: none;">
+          <div class="rerelease-header-badge">
+            <span>🎟️ THEATRICAL RE-RELEASE EDITION</span>
+          </div>
+          <h4 id="modalReReleaseTitle" class="rerelease-title">Bring Back Edition</h4>
+          <div class="rerelease-meta-row">
+            <span id="modalReReleaseDate" class="rerelease-date">📅 June 28, 2019</span>
+            <span id="modalReReleaseBoxOffice" class="rerelease-record">💰 $2.798 Billion</span>
+          </div>
+          <p id="modalReReleaseNotes" class="rerelease-notes">Re-release notes here...</p>
+          <div class="rerelease-bonus-heading">✨ EXCLUSIVE RE-RELEASE BONUS CONTENT:</div>
+          <ul id="modalReReleaseBonusList" class="rerelease-bonus-list"></ul>
+        </div>
+
         <div class="key-highlights-box">
           <div class="key-highlights-title">⚡ KEY STORY HIGHLIGHTS</div>
           <ul id="modalHighlights" class="key-highlights-list"></ul>
