@@ -5,5 +5,5 @@
 // 3. Under "Authorized JavaScript origins", add: http://localhost:8080
 // 4. Copy the Client ID and paste it below between the quotes.
 window.MCU_GOOGLE_CONFIG = {
-  clientId: ""
+  clientId: "722291111867-7s5hgqamfhu7djpunpi46oc2mmn91gf0.apps.googleusercontent.com"
 };

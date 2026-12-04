@@ -607,8 +607,14 @@ class MCUApp {
           }
         }
 
-        // Fallback / Local Google Account Sign-In Form when Client ID is not configured yet
+        // Fallback / Local Google Account Sign-In Form when Client ID is not configured or GIS unavailable
         if (this.googleManualForm) {
+          const noteEl = this.googleManualForm.querySelector(".google-manual-note");
+          if (noteEl && clientId) {
+            noteEl.textContent = !isHttp
+              ? "ℹ️ Open this app via http://localhost:8080/ (run server.ps1) for the live Google popup, or sign in with your Google Email below."
+              : "ℹ️ Google Sign-In script is unavailable offline or blocked. Sign in with your Google Email below to save & restore your profile.";
+          }
           const isHidden = this.googleManualForm.style.display === "none" || !this.googleManualForm.style.display;
           this.googleManualForm.style.display = isHidden ? "flex" : "none";
           if (isHidden && this.googleManualEmail) {
