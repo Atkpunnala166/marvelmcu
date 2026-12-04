@@ -3,12 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=700, initial-scale=1.0">
-  <meta name="referrer" content="no-referrer">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>MCU Order Vault | Avengers Marvel Cinematic Universe Timeline</title>
   <meta name="description" content="Explore the complete Marvel Cinematic Universe (MCU) movie timeline in release and chronological order across Phase 1 to Phase 6 with full movie details, heroes, infinity stone lore, and watch tracker.">
   
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=25.0">
+  <link rel="stylesheet" href="styles.css?v=26.0">
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -133,7 +135,7 @@
           <div id="progressBarInner" class="progress-bar-inner"></div>
         </div>
         <div class="tracker-label-row" style="margin-top: 4px;">
-          <span id="watchedCounter">0 / 40 MOVIES WATCHED</span>
+          <span id="watchedCounter">0 / 67 MOVIES WATCHED</span>
           <span id="storageAccountLabel" style="font-size: 0.75rem; opacity: 0.7;">Auto-saved to local storage</span>
         </div>
       </div>
@@ -158,7 +160,7 @@
 
       <!-- Phase & Saga Navigation Tabs -->
       <div class="phase-tabs-container">
-        <button class="phase-tab active" data-phase="all">ALL MOVIES (66)</button>
+        <button class="phase-tab active" data-phase="all">ALL MOVIES (67)</button>
         <button class="phase-tab rerelease-tab" data-phase="re-release">🎟️ RE-RELEASE EDITIONS</button>
         <button class="phase-tab" data-phase="Infinity Saga">INFINITY SAGA</button>
         <button class="phase-tab" data-phase="Multiverse Saga">MULTIVERSE SAGA</button>
@@ -212,6 +214,25 @@
         </svg>
         <span>CONTINUE WITH GOOGLE</span>
       </button>
+
+      <!-- GOOGLE FALLBACK / ACCOUNT PICKER (Shown when Google Client ID is not configured yet) -->
+      <form id="googleManualForm" class="google-manual-box" style="display: none;">
+        <div class="google-manual-note">
+          ℹ️ Google OAuth Client ID is not set in <code>google-config.js</code> yet. Sign in with your Google Email below to save &amp; restore your profile, or add your Client ID for the live Google popup.
+        </div>
+        <div class="form-group">
+          <label>Google Gmail Address</label>
+          <input type="email" id="googleManualEmail" required placeholder="e.g. yourname@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Display Name (optional for returning users)</label>
+          <input type="text" id="googleManualName" placeholder="e.g. Tony Stark">
+        </div>
+        <div style="display: flex; gap: 0.6rem;">
+          <button type="submit" class="auth-submit-btn" style="flex: 1; margin-top: 0;">🌐 SIGN IN WITH THIS GOOGLE ACCOUNT</button>
+          <button type="button" id="googleManualCancelBtn" class="sign-out-btn" style="padding: 8px 14px; font-size: 0.7rem;">CANCEL</button>
+        </div>
+      </form>
 
       <div class="auth-divider">
         <span>OR REGISTER EMAIL</span>
@@ -396,7 +417,7 @@
       <p class="celebration-subtitle">MARVEL CINEMATIC UNIVERSE MASTER CHAMPION</p>
       
       <div class="celebration-desc">
-        Congratulations! You have officially watched <strong>all 40 MCU Movies</strong> from <em>Iron Man (2008)</em> all the way through <em>Avengers: Secret Wars</em>! You are a true Earth's Mightiest Hero!
+        Congratulations! You have officially watched <strong>all <span id="celebrationTotalCount">67</span> MCU Movies</strong> from <em>Iron Man (2008)</em> all the way through <em>Avengers: Eternity Wars</em>! You are a true Earth's Mightiest Hero!
       </div>
 
       <div class="celebration-stones-row">
@@ -418,9 +439,10 @@
   <!-- CONFETTI PARTY POPPER CANVAS OVERLAY -->
   <canvas id="celebrationCanvas" class="celebration-canvas"></canvas>
 
-  <!-- JavaScript Modules with Cache Busting v22.0 -->
-  <script src="data.js?v=25.0"></script>
-  <script src="posters.js?v=25.0"></script>
-  <script src="app.js?v=25.0"></script>
+  <!-- JavaScript Modules with Cache Busting v26.0 -->
+  <script src="google-config.js?v=26.0"></script>
+  <script src="data.js?v=26.0"></script>
+  <script src="posters.js?v=26.0"></script>
+  <script src="app.js?v=26.0"></script>
 </body>
 </html>

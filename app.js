@@ -3,13 +3,18 @@ class MCUApp {
   constructor() {
     // Application State
     this.movies = mcuMovies;
+    this.validMovieIds = new Set(this.movies.map((m) => m.id));
     this.activePhase = "all";
     this.activeSort = "release";
     this.searchQuery = "";
-    
+    this.serverAvailable = false;
+
     // User Accounts State
-    this.accounts = JSON.parse(localStorage.getItem("mcu_user_accounts") || "{}");
-    this.currentUser = JSON.parse(localStorage.getItem("mcu_current_user") || "null");
+    this.accounts = this.safeJsonParse(localStorage.getItem("mcu_user_accounts"), {});
+    this.currentUser = this.normalizeUser(this.safeJsonParse(localStorage.getItem("mcu_current_user"), null));
+    if (this.currentUser) {
+      localStorage.setItem("mcu_current_user", JSON.stringify(this.currentUser));
+    }
 
     // Load initial watched movies from current user or guest storage
     this.watchedMovies = this.loadWatchedState();
@@ -31,12 +36,17 @@ class MCUApp {
     // Auth Element References
     this.openAuthModalBtn = document.getElementById("openAuthModalBtn");
     this.userProfileBadge = document.getElementById("userProfileBadge");
+    this.userAvatarEmoji = document.getElementById("userAvatarEmoji");
     this.userDisplayName = document.getElementById("userDisplayName");
     this.signOutBtn = document.getElementById("signOutBtn");
 
     this.authModal = document.getElementById("authModal");
     this.authModalCloseBtn = document.getElementById("authModalCloseBtn");
     this.googleSignInBtn = document.getElementById("googleSignInBtn");
+    this.googleManualForm = document.getElementById("googleManualForm");
+    this.googleManualEmail = document.getElementById("googleManualEmail");
+    this.googleManualName = document.getElementById("googleManualName");
+    this.googleManualCancelBtn = document.getElementById("googleManualCancelBtn");
     this.authTabSignUp = document.getElementById("authTabSignUp");
     this.authTabSignIn = document.getElementById("authTabSignIn");
     this.signUpForm = document.getElementById("signUpForm");
@@ -99,6 +109,7 @@ class MCUApp {
   }
 
   init() {
+    this.syncDynamicCounts();
     this.updateSoundToggleUI();
     this.updateAuthUI();
     this.attachEventListeners();
@@ -106,15 +117,151 @@ class MCUApp {
     this.initCanvas();
     this.initDoomsdayCountdown();
     this.render();
+    this.syncSessionFromServer();
 
     // AUTO POPUP SIGN IN MODAL ON SITE OPEN IF NOT LOGGED IN
     if (!this.currentUser) {
       setTimeout(() => {
         if (this.authModal && !this.currentUser) {
-          this.authModal.classList.add("active");
-          this.playSound("openModal");
+          this.openAuthModal("signin");
         }
       }, 700);
+    }
+  }
+
+  syncDynamicCounts() {
+    const allTab = document.querySelector('.phase-tab[data-phase="all"]');
+    if (allTab) {
+      allTab.textContent = `ALL MOVIES (${this.movies.length})`;
+    }
+    const celebrationTotalEl = document.getElementById("celebrationTotalCount");
+    if (celebrationTotalEl) {
+      celebrationTotalEl.textContent = String(this.movies.length);
+    }
+  }
+
+  safeJsonParse(raw, fallback) {
+    try {
+      return raw ? JSON.parse(raw) : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  normalizeEmail(email) {
+    return String(email || "").trim().toLowerCase();
+  }
+
+  normalizeUser(user) {
+    if (!user || !user.email) return null;
+    const email = this.normalizeEmail(user.email);
+    if (!email) return null;
+    return {
+      name: String(user.name || email.split("@")[0]).trim(),
+      email,
+      heroAlias: String(user.heroAlias || "").trim(),
+      isGoogle: Boolean(user.isGoogle),
+      picture: String(user.picture || "")
+    };
+  }
+
+  sanitizeWatchedList(list) {
+    const arr = Array.isArray(list) ? list : (list ? [list] : []);
+    const clean = [];
+    const seen = new Set();
+    for (const id of arr) {
+      const strId = String(id || "").trim();
+      if (strId && this.validMovieIds.has(strId) && !seen.has(strId)) {
+        seen.add(strId);
+        clean.push(strId);
+      }
+    }
+    return clean;
+  }
+
+  async hashPassword(password) {
+    const raw = String(password || "");
+    try {
+      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+        const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+        return Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      }
+    } catch {
+      // Fallback below
+    }
+    let h1 = 0xdeadbeef ^ raw.length;
+    let h2 = 0x41c6ce57 ^ raw.length;
+    for (let i = 0; i < raw.length; i++) {
+      const ch = raw.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+  }
+
+  async apiRequest(path, options = {}) {
+    if (!window.location || !window.location.protocol.startsWith("http")) {
+      return null;
+    }
+    try {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+      const data = await res.json().catch(() => ({}));
+      return { ok: res.ok, status: res.status, data };
+    } catch {
+      return null;
+    }
+  }
+
+  async syncSessionFromServer() {
+    const health = await this.apiRequest("/api/health", { method: "GET" });
+    if (!health || !health.ok) return;
+    this.serverAvailable = true;
+
+    if (!this.currentUser) return;
+    const email = this.normalizeEmail(this.currentUser.email);
+    const res = await this.apiRequest(`/api/user/watched?email=${encodeURIComponent(email)}`, { method: "GET" });
+
+    if (res && res.ok && res.data && res.data.ok) {
+      const serverWatched = this.sanitizeWatchedList(res.data.watchedMovies);
+      const serverUser = this.normalizeUser(res.data.user || this.currentUser);
+      if (serverUser) {
+        this.currentUser = serverUser;
+        localStorage.setItem("mcu_current_user", JSON.stringify(this.currentUser));
+      }
+      const existingLocal = this.accounts[email] || {};
+      this.accounts[email] = {
+        ...existingLocal,
+        ...this.currentUser,
+        watchedMovies: serverWatched
+      };
+      localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+      this.watchedMovies = new Set(serverWatched);
+      this.updateAuthUI();
+      this.render();
+      if (this.currentActiveMovieId) {
+        this.updateModalWatchBtn(this.currentActiveMovieId);
+      }
+    } else if (res && res.status === 404) {
+      // Account exists in localStorage but not yet in server DB: migrate it safely
+      const localAcc = this.accounts[email] || {};
+      const watchedList = this.sanitizeWatchedList(Array.from(this.watchedMovies));
+      await this.apiRequest("/api/user/watched", {
+        method: "POST",
+        body: JSON.stringify({
+          email,
+          name: this.currentUser.name,
+          heroAlias: this.currentUser.heroAlias || "",
+          passwordHash: localAcc.passwordHash || "",
+          isGoogle: Boolean(this.currentUser.isGoogle),
+          picture: this.currentUser.picture || "",
+          watchedMovies: watchedList
+        })
+      });
     }
   }
 
@@ -180,18 +327,53 @@ class MCUApp {
   }
 
   loadWatchedState() {
-    if (this.currentUser && this.accounts[this.currentUser.email]) {
-      const userWatched = this.accounts[this.currentUser.email].watchedMovies || [];
-      return new Set(userWatched);
+    if (this.currentUser && this.currentUser.email) {
+      const email = this.normalizeEmail(this.currentUser.email);
+      const account = this.accounts[email];
+      if (account) {
+        return new Set(this.sanitizeWatchedList(account.watchedMovies));
+      }
+      // Ensure account bucket exists so user's watched movies never leak into guest storage
+      this.accounts[email] = {
+        ...this.currentUser,
+        createdAt: new Date().toISOString(),
+        watchedMovies: []
+      };
+      localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+      return new Set();
     }
-    return new Set(JSON.parse(localStorage.getItem("mcu_watched_movies") || "[]"));
+    const guestList = this.safeJsonParse(localStorage.getItem("mcu_watched_movies"), []);
+    return new Set(this.sanitizeWatchedList(guestList));
   }
 
   saveWatchedState() {
-    const list = Array.from(this.watchedMovies);
-    if (this.currentUser && this.accounts[this.currentUser.email]) {
-      this.accounts[this.currentUser.email].watchedMovies = list;
+    const list = this.sanitizeWatchedList(Array.from(this.watchedMovies));
+    this.watchedMovies = new Set(list);
+
+    if (this.currentUser && this.currentUser.email) {
+      const email = this.normalizeEmail(this.currentUser.email);
+      const existing = this.accounts[email] || { ...this.currentUser, createdAt: new Date().toISOString() };
+      existing.watchedMovies = list;
+      existing.updatedAt = new Date().toISOString();
+      this.accounts[email] = existing;
       localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+
+      // Persist to backend server DB if available
+      if (window.location && window.location.protocol.startsWith("http")) {
+        fetch("/api/user/watched", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          keepalive: true,
+          body: JSON.stringify({
+            email,
+            name: this.currentUser.name,
+            heroAlias: this.currentUser.heroAlias || "",
+            isGoogle: Boolean(this.currentUser.isGoogle),
+            picture: this.currentUser.picture || "",
+            watchedMovies: list
+          })
+        }).catch(() => {});
+      }
     } else {
       localStorage.setItem("mcu_watched_movies", JSON.stringify(list));
     }
@@ -202,79 +384,262 @@ class MCUApp {
     if (this.currentUser) {
       if (this.openAuthModalBtn) this.openAuthModalBtn.style.display = "none";
       if (this.userProfileBadge) this.userProfileBadge.style.display = "flex";
+      if (this.userAvatarEmoji) {
+        if (this.currentUser.picture) {
+          this.userAvatarEmoji.innerHTML = `<img src="${this.currentUser.picture}" alt="Avatar" class="user-avatar-img" referrerpolicy="no-referrer">`;
+        } else {
+          this.userAvatarEmoji.textContent = this.currentUser.isGoogle ? "🌐" : "👤";
+        }
+      }
       if (this.userDisplayName) {
         const name = this.currentUser.name || this.currentUser.email.split("@")[0];
         const alias = this.currentUser.heroAlias ? ` (${this.currentUser.heroAlias})` : "";
-        const icon = this.currentUser.isGoogle ? "🌐" : "👤";
-        this.userDisplayName.textContent = `${icon} AGENT: ${name.toUpperCase()}${alias}`;
+        const prefix = this.currentUser.isGoogle ? "GOOGLE" : "AGENT";
+        this.userDisplayName.textContent = `${prefix}: ${name.toUpperCase()}${alias}`;
       }
       if (this.storageAccountLabel) {
-        this.storageAccountLabel.textContent = `Saved to Agent Profile (${this.currentUser.email})`;
+        this.storageAccountLabel.textContent = `Saved to Profile (${this.currentUser.email})`;
       }
     } else {
       if (this.openAuthModalBtn) this.openAuthModalBtn.style.display = "block";
       if (this.userProfileBadge) this.userProfileBadge.style.display = "none";
       if (this.storageAccountLabel) {
-        this.storageAccountLabel.textContent = "Saved to Guest Local Storage";
+        this.storageAccountLabel.textContent = "Saved to Guest Local Storage (Sign in to sync)";
       }
     }
+  }
+
+  setAuthStatus(type, message) {
+    if (!this.authStatusMsg) return;
+    this.authStatusMsg.className = type ? `auth-status-msg ${type}` : "auth-status-msg";
+    this.authStatusMsg.textContent = message || "";
+  }
+
+  switchAuthTab(tab) {
+    if (!this.authTabSignUp || !this.authTabSignIn || !this.signUpForm || !this.signInForm) return;
+    if (tab === "signin") {
+      this.authTabSignIn.classList.add("active");
+      this.authTabSignUp.classList.remove("active");
+      this.signInForm.style.display = "flex";
+      this.signUpForm.style.display = "none";
+    } else {
+      this.authTabSignUp.classList.add("active");
+      this.authTabSignIn.classList.remove("active");
+      this.signUpForm.style.display = "flex";
+      this.signInForm.style.display = "none";
+    }
+    this.setAuthStatus("", "");
+  }
+
+  openAuthModal(defaultTab = "signin") {
+    this.playSound("openModal");
+    if (this.googleManualForm) this.googleManualForm.style.display = "none";
+    this.switchAuthTab(defaultTab);
+    if (this.authModal) this.authModal.classList.add("active");
+  }
+
+  closeAuthModal() {
+    if (this.authModal) this.authModal.classList.remove("active");
+    if (this.googleManualForm) this.googleManualForm.style.display = "none";
+    this.setAuthStatus("", "");
+  }
+
+  applyAuthenticatedSession(user, watchedList, statusMessage) {
+    const normalizedUser = this.normalizeUser(user);
+    if (!normalizedUser) return;
+
+    const cleanWatched = this.sanitizeWatchedList(watchedList);
+    this.currentUser = normalizedUser;
+    localStorage.setItem("mcu_current_user", JSON.stringify(this.currentUser));
+
+    const existing = this.accounts[normalizedUser.email] || {};
+    this.accounts[normalizedUser.email] = {
+      ...existing,
+      ...normalizedUser,
+      watchedMovies: cleanWatched,
+      updatedAt: new Date().toISOString()
+    };
+    localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+
+    this.watchedMovies = new Set(cleanWatched);
+    this.playSound("watched");
+    this.setAuthStatus("success", statusMessage);
+
+    // Update UI immediately so watched badges and counts are always accurate
+    this.updateAuthUI();
+    this.render();
+    if (this.currentActiveMovieId) {
+      this.updateModalWatchBtn(this.currentActiveMovieId);
+    }
+
+    setTimeout(() => {
+      this.closeAuthModal();
+    }, 850);
+  }
+
+  async completeGoogleLogin(profile) {
+    const email = this.normalizeEmail(profile.email);
+    const name = String(profile.name || email.split("@")[0]).trim();
+    const picture = String(profile.picture || "");
+    const googleSub = String(profile.googleSub || "");
+    const guestWatched = this.currentUser ? [] : this.sanitizeWatchedList(Array.from(this.watchedMovies));
+
+    const res = await this.apiRequest("/api/auth/google", {
+      method: "POST",
+      body: JSON.stringify({
+        email,
+        name,
+        picture,
+        googleSub,
+        heroAlias: profile.heroAlias || "",
+        guestWatchedMovies: guestWatched
+      })
+    });
+
+    if (res && res.ok && res.data && res.data.ok) {
+      const watched = this.sanitizeWatchedList(res.data.watchedMovies);
+      if (res.data.isNew && guestWatched.length > 0) {
+        localStorage.removeItem("mcu_watched_movies");
+      }
+      const countText = watched.length > 0 ? ` (${watched.length} WATCHED MOVIES LOADED)` : "";
+      this.applyAuthenticatedSession(res.data.user, watched, `🌐 SIGNED IN WITH GOOGLE!${countText}`);
+      return;
+    }
+
+    // LocalStorage fallback (when running via file:// or without server.ps1)
+    let account = this.accounts[email];
+    let isNew = false;
+    if (!account) {
+      isNew = true;
+      account = {
+        name,
+        email,
+        heroAlias: profile.heroAlias || "",
+        isGoogle: true,
+        googleSub,
+        picture,
+        createdAt: new Date().toISOString(),
+        watchedMovies: guestWatched
+      };
+      this.accounts[email] = account;
+      if (guestWatched.length > 0) {
+        localStorage.removeItem("mcu_watched_movies");
+      }
+    } else {
+      if (name) account.name = name;
+      if (picture) account.picture = picture;
+      account.isGoogle = true;
+      this.accounts[email] = account;
+    }
+    localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+
+    const watched = this.sanitizeWatchedList(account.watchedMovies);
+    const countText = !isNew && watched.length > 0 ? ` (${watched.length} WATCHED MOVIES LOADED)` : "";
+    this.applyAuthenticatedSession(
+      { name: account.name, email, heroAlias: account.heroAlias || "", isGoogle: true, picture: account.picture || "" },
+      watched,
+      `🌐 SIGNED IN WITH GOOGLE!${countText}`
+    );
   }
 
   attachAuthEventListeners() {
     if (this.openAuthModalBtn) {
       this.openAuthModalBtn.addEventListener("click", () => {
-        this.playSound("openModal");
-        if (this.authModal) this.authModal.classList.add("active");
+        this.openAuthModal("signin");
       });
     }
 
     if (this.authModalCloseBtn) {
       this.authModalCloseBtn.addEventListener("click", () => {
-        if (this.authModal) this.authModal.classList.remove("active");
+        this.closeAuthModal();
       });
     }
 
     if (this.authModal) {
       this.authModal.addEventListener("click", (e) => {
-        if (e.target === this.authModal) this.authModal.classList.remove("active");
+        if (e.target === this.authModal) this.closeAuthModal();
       });
     }
 
-    // Google One-Click Quick Sign In
+    // Google Sign-In Button
     if (this.googleSignInBtn) {
       this.googleSignInBtn.addEventListener("click", () => {
-        this.playSound("watched");
-        
-        const googleUser = {
-          name: "Google Avenger Agent",
-          email: "avenger.google.user@gmail.com",
-          heroAlias: "Captain Marvel",
-          isGoogle: true
-        };
+        this.playSound("click");
+        const clientId = (window.MCU_GOOGLE_CONFIG && window.MCU_GOOGLE_CONFIG.clientId || "").trim();
+        const isHttp = window.location && window.location.protocol.startsWith("http");
 
-        if (!this.accounts[googleUser.email]) {
-          this.accounts[googleUser.email] = {
-            ...googleUser,
-            createdAt: new Date().toISOString(),
-            watchedMovies: Array.from(this.watchedMovies)
-          };
-          localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+        if (clientId && isHttp && window.google && window.google.accounts && window.google.accounts.oauth2) {
+          this.setAuthStatus("", "🌐 Opening Google Account Picker...");
+          try {
+            const tokenClient = window.google.accounts.oauth2.initTokenClient({
+              client_id: clientId,
+              scope: "openid email profile",
+              prompt: "select_account",
+              callback: async (tokenResponse) => {
+                if (tokenResponse.error || !tokenResponse.access_token) {
+                  this.setAuthStatus("error", "❌ Google Sign-In was cancelled or failed.");
+                  return;
+                }
+                try {
+                  const userInfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+                    headers: { Authorization: `Bearer ${tokenResponse.access_token}` }
+                  });
+                  const profile = await userInfoRes.json();
+                  if (!profile || !profile.email) {
+                    this.setAuthStatus("error", "❌ Could not read Google account email.");
+                    return;
+                  }
+                  await this.completeGoogleLogin({
+                    email: profile.email,
+                    name: profile.name || profile.given_name || profile.email.split("@")[0],
+                    picture: profile.picture || "",
+                    googleSub: profile.sub || ""
+                  });
+                } catch {
+                  this.setAuthStatus("error", "❌ Failed to fetch Google profile info.");
+                }
+              }
+            });
+            tokenClient.requestAccessToken();
+            return;
+          } catch {
+            // Fall through to manual Google email form if GIS failed to initialize
+          }
         }
 
-        this.currentUser = googleUser;
-        localStorage.setItem("mcu_current_user", JSON.stringify(this.currentUser));
-        this.watchedMovies = new Set(this.accounts[googleUser.email].watchedMovies || []);
-
-        if (this.authStatusMsg) {
-          this.authStatusMsg.className = "auth-status-msg success";
-          this.authStatusMsg.textContent = "🌐 SIGNED IN SUCCESSFULLY WITH GOOGLE!";
+        // Fallback / Local Google Account Sign-In Form when Client ID is not configured yet
+        if (this.googleManualForm) {
+          const isHidden = this.googleManualForm.style.display === "none" || !this.googleManualForm.style.display;
+          this.googleManualForm.style.display = isHidden ? "flex" : "none";
+          if (isHidden && this.googleManualEmail) {
+            this.googleManualEmail.focus();
+          }
         }
+      });
+    }
 
-        setTimeout(() => {
-          if (this.authModal) this.authModal.classList.remove("active");
-          this.updateAuthUI();
-          this.render();
-        }, 800);
+    if (this.googleManualCancelBtn && this.googleManualForm) {
+      this.googleManualCancelBtn.addEventListener("click", () => {
+        this.googleManualForm.style.display = "none";
+      });
+    }
+
+    if (this.googleManualForm) {
+      this.googleManualForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const email = this.normalizeEmail(this.googleManualEmail ? this.googleManualEmail.value : "");
+        const name = (this.googleManualName ? this.googleManualName.value : "").trim();
+        if (!email) {
+          this.setAuthStatus("error", "❌ Please enter your Google Gmail address.");
+          return;
+        }
+        await this.completeGoogleLogin({
+          email,
+          name: name || email.split("@")[0],
+          picture: "",
+          googleSub: ""
+        });
+        this.googleManualForm.reset();
       });
     }
 
@@ -282,35 +647,68 @@ class MCUApp {
     if (this.authTabSignUp && this.authTabSignIn) {
       this.authTabSignUp.addEventListener("click", () => {
         this.playSound("click");
-        this.authTabSignUp.classList.add("active");
-        this.authTabSignIn.classList.remove("active");
-        this.signUpForm.style.display = "flex";
-        this.signInForm.style.display = "none";
-        this.authStatusMsg.textContent = "";
+        this.switchAuthTab("signup");
       });
 
       this.authTabSignIn.addEventListener("click", () => {
         this.playSound("click");
-        this.authTabSignIn.classList.add("active");
-        this.authTabSignUp.classList.remove("active");
-        this.signInForm.style.display = "flex";
-        this.signUpForm.style.display = "none";
-        this.authStatusMsg.textContent = "";
+        this.switchAuthTab("signin");
       });
     }
 
     // Sign Up Form Submit
     if (this.signUpForm) {
-      this.signUpForm.addEventListener("submit", (e) => {
+      this.signUpForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("signUpName").value.trim();
-        const email = document.getElementById("signUpEmail").value.trim().toLowerCase();
+        const email = this.normalizeEmail(document.getElementById("signUpEmail").value);
         const heroAlias = document.getElementById("signUpHero").value.trim();
         const password = document.getElementById("signUpPassword").value;
 
+        if (!name || !email || !password) {
+          this.setAuthStatus("error", "❌ Please fill in Name, Email, and Secret Passcode.");
+          return;
+        }
+
+        const passwordHash = await this.hashPassword(password);
+        const guestWatched = this.currentUser ? [] : this.sanitizeWatchedList(Array.from(this.watchedMovies));
+
+        const res = await this.apiRequest("/api/auth/signup", {
+          method: "POST",
+          body: JSON.stringify({
+            name,
+            email,
+            heroAlias,
+            passwordHash,
+            watchedMovies: guestWatched
+          })
+        });
+
+        if (res) {
+          if (!res.ok || !res.data || !res.data.ok) {
+            this.setAuthStatus("error", `❌ ${(res.data && res.data.error) || "Sign Up failed!"}`);
+            return;
+          }
+          this.accounts[email] = {
+            ...res.data.user,
+            passwordHash,
+            createdAt: new Date().toISOString(),
+            watchedMovies: guestWatched
+          };
+          localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+          if (guestWatched.length > 0) localStorage.removeItem("mcu_watched_movies");
+          this.signUpForm.reset();
+          this.applyAuthenticatedSession(
+            res.data.user,
+            res.data.watchedMovies || guestWatched,
+            "⚡ STARK AGENT ACCOUNT REGISTERED & LOGGED IN!"
+          );
+          return;
+        }
+
+        // LocalStorage fallback
         if (this.accounts[email]) {
-          this.authStatusMsg.className = "auth-status-msg error";
-          this.authStatusMsg.textContent = "❌ Account with this Email/ID already exists! Try Sign In.";
+          this.setAuthStatus("error", "❌ Account with this Email/ID already exists! Try Sign In.");
           return;
         }
 
@@ -318,56 +716,125 @@ class MCUApp {
           name,
           email,
           heroAlias,
-          password,
+          passwordHash,
+          isGoogle: false,
           createdAt: new Date().toISOString(),
-          watchedMovies: Array.from(this.watchedMovies)
+          watchedMovies: guestWatched
         };
 
         this.accounts[email] = newAccount;
         localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+        if (guestWatched.length > 0) localStorage.removeItem("mcu_watched_movies");
+        this.signUpForm.reset();
 
-        this.currentUser = { name, email, heroAlias };
-        localStorage.setItem("mcu_current_user", JSON.stringify(this.currentUser));
-
-        this.playSound("watched");
-        this.authStatusMsg.className = "auth-status-msg success";
-        this.authStatusMsg.textContent = "⚡ STARK AGENT ACCOUNT REGISTERED & LOGGED IN!";
-
-        setTimeout(() => {
-          if (this.authModal) this.authModal.classList.remove("active");
-          this.updateAuthUI();
-          this.render();
-        }, 1000);
+        this.applyAuthenticatedSession(
+          { name, email, heroAlias, isGoogle: false },
+          guestWatched,
+          "⚡ STARK AGENT ACCOUNT REGISTERED & LOGGED IN!"
+        );
       });
     }
 
     // Sign In Form Submit
     if (this.signInForm) {
-      this.signInForm.addEventListener("submit", (e) => {
+      this.signInForm.addEventListener("submit", async (e) => {
         e.preventDefault();
-        const email = document.getElementById("signInEmail").value.trim().toLowerCase();
+        const email = this.normalizeEmail(document.getElementById("signInEmail").value);
         const password = document.getElementById("signInPassword").value;
 
-        const account = this.accounts[email];
-        if (!account || account.password !== password) {
-          this.authStatusMsg.className = "auth-status-msg error";
-          this.authStatusMsg.textContent = "❌ Invalid Agent Email or Passcode!";
+        if (!email || !password) {
+          this.setAuthStatus("error", "❌ Please enter your Email and Secret Passcode.");
           return;
         }
 
-        this.currentUser = { name: account.name, email: account.email, heroAlias: account.heroAlias };
-        localStorage.setItem("mcu_current_user", JSON.stringify(this.currentUser));
-        this.watchedMovies = new Set(account.watchedMovies || []);
-        
-        this.playSound("watched");
-        this.authStatusMsg.className = "auth-status-msg success";
-        this.authStatusMsg.textContent = `🔑 WELCOME BACK, AGENT ${account.name.toUpperCase()}!`;
+        const passwordHash = await this.hashPassword(password);
 
-        setTimeout(() => {
-          if (this.authModal) this.authModal.classList.remove("active");
-          this.updateAuthUI();
-          this.render();
-        }, 1000);
+        const res = await this.apiRequest("/api/auth/signin", {
+          method: "POST",
+          body: JSON.stringify({
+            email,
+            passwordHash,
+            legacyPassword: password
+          })
+        });
+
+        if (res) {
+          if (res.ok && res.data && res.data.ok) {
+            const watched = this.sanitizeWatchedList(res.data.watchedMovies);
+            this.accounts[email] = {
+              ...(this.accounts[email] || {}),
+              ...res.data.user,
+              passwordHash,
+              watchedMovies: watched
+            };
+            localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+            this.signInForm.reset();
+            const countText = watched.length > 0 ? ` (${watched.length} WATCHED MOVIES RESTORED)` : "";
+            this.applyAuthenticatedSession(
+              res.data.user,
+              watched,
+              `🔑 WELCOME BACK, AGENT ${res.data.user.name.toUpperCase()}!${countText}`
+            );
+            return;
+          }
+
+          // If server says account not found, check if it exists in localStorage from earlier and migrate
+          const localAcc = this.accounts[email];
+          if (res.status === 401 && localAcc && (localAcc.passwordHash === passwordHash || localAcc.password === password)) {
+            const localWatched = this.sanitizeWatchedList(localAcc.watchedMovies);
+            await this.apiRequest("/api/auth/signup", {
+              method: "POST",
+              body: JSON.stringify({
+                name: localAcc.name,
+                email,
+                heroAlias: localAcc.heroAlias || "",
+                passwordHash,
+                watchedMovies: localWatched
+              })
+            });
+            this.signInForm.reset();
+            const countText = localWatched.length > 0 ? ` (${localWatched.length} WATCHED MOVIES RESTORED)` : "";
+            this.applyAuthenticatedSession(
+              localAcc,
+              localWatched,
+              `🔑 WELCOME BACK, AGENT ${localAcc.name.toUpperCase()}!${countText}`
+            );
+            return;
+          }
+
+          this.setAuthStatus("error", `❌ ${(res.data && res.data.error) || "Invalid Agent Email or Passcode!"}`);
+          return;
+        }
+
+        // LocalStorage fallback
+        const account = this.accounts[email];
+        if (!account) {
+          this.setAuthStatus("error", "❌ No account found for this Email/ID. Create an account first!");
+          return;
+        }
+
+        const hashMatch = Boolean(account.passwordHash) && account.passwordHash === passwordHash;
+        const legacyMatch = Boolean(account.password) && account.password === password;
+        if (!hashMatch && !legacyMatch) {
+          this.setAuthStatus("error", "❌ Invalid Agent Email or Passcode!");
+          return;
+        }
+
+        if (legacyMatch && !hashMatch) {
+          account.passwordHash = passwordHash;
+          delete account.password;
+          this.accounts[email] = account;
+          localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
+        }
+
+        const watched = this.sanitizeWatchedList(account.watchedMovies);
+        this.signInForm.reset();
+        const countText = watched.length > 0 ? ` (${watched.length} WATCHED MOVIES RESTORED)` : "";
+        this.applyAuthenticatedSession(
+          { name: account.name, email: account.email, heroAlias: account.heroAlias, isGoogle: Boolean(account.isGoogle), picture: account.picture || "" },
+          watched,
+          `🔑 WELCOME BACK, AGENT ${account.name.toUpperCase()}!${countText}`
+        );
       });
     }
 
@@ -377,9 +844,13 @@ class MCUApp {
         this.playSound("click");
         this.currentUser = null;
         localStorage.removeItem("mcu_current_user");
-        this.watchedMovies = new Set(JSON.parse(localStorage.getItem("mcu_watched_movies") || "[]"));
+        const guestList = this.safeJsonParse(localStorage.getItem("mcu_watched_movies"), []);
+        this.watchedMovies = new Set(this.sanitizeWatchedList(guestList));
         this.updateAuthUI();
         this.render();
+        if (this.currentActiveMovieId) {
+          this.updateModalWatchBtn(this.currentActiveMovieId);
+        }
       });
     }
   }
