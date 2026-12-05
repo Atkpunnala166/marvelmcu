@@ -2059,64 +2059,7 @@ body::after {
   z-index: 2500;
 }
 
-/* ═══════════════════════════════════════════
-   RESPONSIVE — MODAL ONLY (mobile uses viewport zoom)
-   ═══════════════════════════════════════════ */
-
-/* Medium screens: hide highlights column */
-@media (max-width: 1000px) {
-  .modal-card {
-    grid-template-columns: 200px 1fr;
-    height: min(92vh, 860px);
-  }
-  .modal-highlights-col {
-    display: none;
-  }
-  .modal-info-col {
-    border-radius: 0 18px 18px 0;
-  }
-}
-
-/* Tablet: stack modal vertically */
-@media (max-width: 700px) {
-  .modal-card {
-    grid-template-columns: 1fr;
-    grid-template-rows: auto 1fr;
-    height: min(96vh, 900px);
-  }
-  .modal-poster-col {
-    flex-direction: row;
-    border-right: none;
-    border-bottom: 1px solid var(--border-subtle);
-    border-radius: 18px 18px 0 0;
-    padding: 1rem;
-    gap: 1rem;
-    flex-shrink: 0;
-    height: auto;
-  }
-  .modal-poster-img {
-    width: 100px;
-    flex: none;
-    border-radius: 10px;
-    aspect-ratio: 2/3;
-    object-fit: cover;
-  }
-  #modalWatchBtn {
-    align-self: flex-end;
-    font-size: 0.7rem;
-    padding: 7px 12px;
-    white-space: nowrap;
-    border-radius: 20px;
-  }
-  .modal-info-col {
-    border-radius: 0 0 18px 18px;
-    padding: 1.2rem;
-  }
-  .ratings-three-panel { grid-template-columns: 1fr; gap: 0.5rem; }
-  .modal-highlights-col { display: none; }
-  .modal-details-grid { grid-template-columns: 1fr; }
-  .media-actions-row { flex-direction: column; gap: 0.6rem; }
-}
+/* Responsive breakpoints are placed at the end of this stylesheet so they override all component rules cleanly. */
 
 
 
@@ -2554,5 +2497,751 @@ body::after {
   color: var(--magenta-neon);
   font-size: 0.75rem;
 }
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE — TABLET & DEDICATED MOBILE VIEW
+   ═══════════════════════════════════════════ */
+
+/* Tablet & Small Laptop */
+@media (max-width: 1024px) {
+  .app-container {
+    padding: 1.25rem 1.25rem 4rem;
+  }
+  .modal-card {
+    grid-template-columns: 240px 1fr;
+    height: min(92vh, 860px);
+  }
+  .modal-highlights-col {
+    display: none;
+  }
+  .modal-info-col {
+    border-radius: 0 18px 18px 0;
+  }
+}
+
+/* Dedicated Mobile Phone Layout */
+@media (max-width: 768px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  .app-container {
+    padding: 0.85rem 0.85rem 3.5rem;
+  }
+
+  /* Header & HUD Bar */
+  .stark-header {
+    margin-bottom: 1.5rem;
+    padding-bottom: 1.25rem;
+  }
+
+  .hud-top-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+    margin-bottom: 0.85rem;
+  }
+
+  .hud-top-bar > div:last-child {
+    justify-content: space-between;
+    width: 100%;
+    gap: 0.5rem !important;
+  }
+
+  .hud-status-badge {
+    justify-content: center;
+    font-size: 0.65rem;
+    letter-spacing: 1.2px;
+    padding: 6px 12px;
+  }
+
+  .user-profile-badge {
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+    padding: 5px 10px;
+    font-size: 0.66rem;
+  }
+
+  #userDisplayName {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .auth-btn-header,
+  .sound-toggle-btn {
+    padding: 8px 12px;
+    font-size: 0.66rem;
+    letter-spacing: 1px;
+    min-height: 36px;
+  }
+
+  .hero-title-container {
+    padding: 0.6rem 0 0.2rem;
+  }
+
+  .marvel-badge {
+    font-size: 0.95rem;
+    padding: 2px 12px;
+    letter-spacing: 3px;
+    margin-bottom: 0.45rem;
+  }
+
+  .main-title {
+    font-size: clamp(1.7rem, 8vw, 2.35rem);
+    letter-spacing: 2px;
+  }
+
+  .subtitle {
+    font-size: 0.72rem;
+    letter-spacing: 1.4px;
+    line-height: 1.45;
+  }
+
+  .infinity-stones-bar {
+    gap: 1rem;
+    margin: 1.15rem 0 0.25rem;
+  }
+
+  .stone {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Avengers: Doomsday Countdown Banner */
+  .doomsday-countdown-banner {
+    padding: 1.1rem 1rem;
+    margin-bottom: 1.4rem;
+    border-radius: 16px;
+    border-left-width: 4px;
+  }
+
+  .doomsday-banner-content {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    text-align: center;
+  }
+
+  .doomsday-title-group {
+    align-items: center;
+  }
+
+  .doomsday-live-pill {
+    font-size: 0.66rem;
+    padding: 3px 10px;
+  }
+
+  .doomsday-banner-heading {
+    font-size: 1.35rem;
+    letter-spacing: 1.4px;
+  }
+
+  .doomsday-banner-sub {
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+
+  .doomsday-clock-container {
+    justify-content: center;
+    padding: 0.75rem 0.75rem;
+    gap: 0.45rem;
+    border-radius: 14px;
+  }
+
+  .clock-unit {
+    min-width: 42px;
+  }
+
+  .clock-num {
+    font-size: 1.4rem;
+  }
+
+  .clock-label {
+    font-size: 0.58rem;
+  }
+
+  .clock-colon {
+    font-size: 1.4rem;
+    margin-bottom: 10px;
+  }
+
+  .doomsday-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+    width: 100%;
+  }
+
+  .doomsday-trailer-btn,
+  .doomsday-details-btn {
+    text-align: center;
+    padding: 10px 10px;
+    font-size: 0.72rem;
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Phase 6 Upcoming Slate */
+  .phase6-slate-banner {
+    margin: 1rem 0 1.4rem;
+    padding: 1rem;
+    border-radius: 16px;
+  }
+
+  .phase6-badge {
+    font-size: 0.64rem;
+    letter-spacing: 1.4px;
+  }
+
+  .phase6-heading {
+    font-size: 1.08rem;
+    letter-spacing: 1.4px;
+  }
+
+  .phase6-slate-grid {
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+  }
+
+  .phase6-card {
+    padding: 0.95rem;
+  }
+
+  .phase6-date-badge {
+    font-size: 0.72rem;
+    padding: 4px 10px;
+    letter-spacing: 1px;
+  }
+
+  .phase6-card-title {
+    font-size: 1.02rem;
+  }
+
+  .phase6-card-sub {
+    font-size: 0.72rem;
+    margin-bottom: 0.65rem;
+  }
+
+  /* Watch Tracker Dashboard */
+  .tracker-dashboard {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 1.05rem 1rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tracker-label-row {
+    font-size: 0.7rem;
+    letter-spacing: 1px;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tracker-count {
+    font-size: 1.05rem;
+  }
+
+  #storageAccountLabel {
+    font-size: 0.68rem !important;
+    word-break: break-word;
+  }
+
+  .tracker-dashboard > div:last-child {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem !important;
+    width: 100%;
+  }
+
+  .header-celebrate-btn,
+  .reset-tracker-btn {
+    width: 100%;
+    padding: 10px 8px;
+    font-size: 0.65rem;
+    text-align: center;
+    min-height: 40px;
+  }
+
+  /* Search, Sort & Phase Tabs */
+  .controls-section {
+    gap: 0.85rem;
+    margin-bottom: 1.6rem;
+  }
+
+  .search-sort-bar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.7rem;
+  }
+
+  .search-box-wrapper {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .search-input {
+    font-size: 16px;
+    padding: 11px 14px 11px 40px;
+  }
+
+  .search-icon {
+    left: 14px;
+    font-size: 1rem;
+  }
+
+  .sort-toggle-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sort-btn {
+    padding: 9px 8px;
+    font-size: 0.64rem;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .phase-tabs-container {
+    gap: 0.45rem;
+    padding-bottom: 0.35rem;
+    -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .phase-tabs-container::-webkit-scrollbar {
+    display: none;
+  }
+
+  .phase-tab {
+    padding: 8px 13px;
+    font-size: 0.68rem;
+    scroll-snap-align: start;
+  }
+
+  /* Phase Group Headers */
+  .main-movies-container {
+    gap: 2rem;
+  }
+
+  .phase-group-section {
+    margin-bottom: 1.5rem;
+  }
+
+  .phase-header-divider {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.55rem;
+    padding: 0.85rem 0.95rem;
+    margin-bottom: 1rem;
+    border-left-width: 4px;
+  }
+
+  .phase-header-title-group {
+    gap: 6px 8px;
+  }
+
+  .phase-badge-pill {
+    font-size: 0.66rem;
+    padding: 3px 10px;
+  }
+
+  .phase-section-title {
+    font-size: 1.05rem;
+  }
+
+  .phase-subtitle {
+    font-size: 0.68rem;
+    width: 100%;
+  }
+
+  .unconfirmed-warning-badge {
+    font-size: 0.62rem;
+    white-space: normal;
+    line-height: 1.3;
+  }
+
+  .phase-movie-count {
+    font-size: 0.68rem;
+    padding: 3px 10px;
+  }
+
+  /* Dedicated 2-Column Mobile Movie Cards Grid */
+  .movies-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .movie-card {
+    border-radius: 12px;
+  }
+
+  .movie-card:hover {
+    transform: none;
+  }
+
+  .order-number-badge {
+    top: 6px;
+    left: 6px;
+    font-size: 0.56rem;
+    padding: 3px 7px;
+  }
+
+  .watched-badge {
+    top: 6px;
+    right: 6px;
+    width: 24px;
+    height: 24px;
+    font-size: 0.75rem;
+  }
+
+  .upcoming-badge-card,
+  .rerelease-badge-card {
+    top: 6px;
+    right: 6px;
+    font-size: 0.54rem;
+    padding: 3px 6px;
+    letter-spacing: 0.5px;
+  }
+
+  .movie-card-content {
+    padding: 0.65rem;
+  }
+
+  .movie-card-title {
+    font-size: 0.85rem;
+    line-height: 1.25;
+    margin-bottom: 0.35rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .movie-meta-row {
+    font-size: 0.62rem;
+    gap: 0.25rem 0.4rem;
+    margin-bottom: 0.45rem;
+  }
+
+  .movie-date-tag,
+  #modalRelease {
+    font-size: 0.64rem;
+  }
+
+  .movie-date-tag.highlight-upcoming-date {
+    font-size: 0.6rem;
+    padding: 2px 6px;
+  }
+
+  .hero-tags-list {
+    gap: 0.25rem;
+  }
+
+  .hero-tag {
+    font-size: 0.58rem;
+    padding: 2px 6px;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .card-action-bar {
+    margin-top: 0.6rem;
+    padding-top: 0.5rem;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+  }
+
+  .toggle-watched-btn {
+    width: 100%;
+    text-align: center;
+    padding: 7px 6px;
+    font-size: 0.62rem;
+    min-height: 32px;
+  }
+
+  .details-link {
+    justify-content: center;
+    font-size: 0.62rem;
+  }
+
+  /* Dedicated Mobile Movie Detail Sheet Modal */
+  .modal-overlay {
+    padding: 0.5rem;
+    align-items: flex-end;
+  }
+
+  .modal-card {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 18px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modal-close-btn {
+    top: 0.75rem;
+    right: 0.75rem;
+    width: 34px;
+    height: 34px;
+    font-size: 1.1rem;
+  }
+
+  .modal-poster-col {
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 18px 18px 0 0;
+    padding: 0.85rem 3.2rem 0.85rem 0.85rem;
+    gap: 0.85rem;
+    flex-shrink: 0;
+    overflow: visible;
+  }
+
+  .modal-poster-img {
+    width: 82px;
+    height: 122px;
+    max-height: none;
+    flex: none;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  #modalWatchBtn {
+    width: auto;
+    flex: 1;
+    border-radius: 24px;
+    border-top: none;
+    padding: 11px 12px;
+    font-size: 0.7rem;
+    text-align: center;
+    min-height: 40px;
+  }
+
+  .modal-info-col {
+    overflow: visible;
+    padding: 1rem;
+    gap: 0.75rem;
+    border-radius: 0;
+  }
+
+  .modal-header-meta {
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    font-size: 0.7rem;
+  }
+
+  .modal-title {
+    font-size: 1.3rem;
+  }
+
+  .upcoming-heading-banner {
+    font-size: 0.85rem;
+    padding: 8px 12px;
+    letter-spacing: 1px;
+  }
+
+  .modal-synopsis {
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
+  .modal-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem;
+    padding: 0.85rem;
+  }
+
+  .detail-item-title {
+    font-size: 0.62rem;
+  }
+
+  .detail-item-value {
+    font-size: 0.82rem;
+    word-break: break-word;
+  }
+
+  .ratings-three-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .rating-badge-item {
+    padding: 8px 4px;
+  }
+
+  .rating-icon {
+    font-size: 0.56rem;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .rating-score-red {
+    font-size: 0.95rem;
+  }
+
+  .modal-media-section {
+    padding: 0.85rem;
+  }
+
+  .media-actions-row {
+    flex-direction: column;
+    gap: 0.55rem;
+  }
+
+  .modal-media-btn {
+    min-height: 40px;
+    font-size: 0.72rem;
+  }
+
+  /* Keep Story Highlights & Re-Release visible below info on mobile */
+  .modal-highlights-col {
+    display: flex;
+    border-left: none;
+    border-top: 1px solid var(--border-subtle);
+    border-radius: 0 0 18px 18px;
+    overflow: visible;
+    flex-shrink: 0;
+  }
+
+  .modal-highlights-col .key-highlights-box {
+    padding: 1rem;
+    overflow: visible;
+  }
+
+  .modal-highlights-col .key-highlights-list {
+    overflow: visible;
+  }
+
+  /* Auth Modal on Mobile */
+  .auth-card {
+    padding: 1.4rem 1rem;
+    gap: 0.85rem;
+    border-radius: 18px;
+    max-height: 92vh;
+  }
+
+  .auth-icon {
+    font-size: 2rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .auth-title {
+    font-size: 1.2rem;
+    letter-spacing: 1.2px;
+  }
+
+  .auth-subtitle {
+    font-size: 0.62rem;
+    letter-spacing: 1.2px;
+  }
+
+  .google-auth-btn {
+    padding: 11px 14px;
+    font-size: 0.82rem;
+  }
+
+  .auth-tab-btn {
+    font-size: 0.6rem;
+    padding: 8px 4px;
+  }
+
+  .form-group input {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+
+  .auth-submit-btn {
+    font-size: 0.72rem;
+    padding: 12px;
+  }
+
+  /* Celebration Modal on Mobile */
+  .celebration-overlay {
+    padding: 0.85rem;
+  }
+
+  .celebration-card {
+    padding: 1.8rem 1.1rem;
+    max-height: 92vh;
+    overflow-y: auto;
+    border-radius: 18px;
+  }
+
+  .popper-emoji-blast {
+    font-size: 2.6rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .celebration-title {
+    font-size: 1.45rem;
+  }
+
+  .celebration-subtitle {
+    font-size: 0.7rem;
+    letter-spacing: 1.5px;
+    margin-bottom: 1rem;
+  }
+
+  .celebration-desc {
+    font-size: 0.88rem;
+    margin-bottom: 1.2rem;
+  }
+
+  .celebration-stones-row {
+    gap: 0.6rem;
+    padding: 0.75rem 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .celebration-card > div:last-child {
+    flex-direction: column;
+    gap: 0.6rem !important;
+  }
+
+  .celebration-btn {
+    width: 100%;
+    padding: 11px 16px;
+    font-size: 0.74rem;
+  }
+
+  /* Footer */
+  .stark-footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    font-size: 0.68rem;
+  }
+
+  .copyright-notice {
+    font-size: 0.82rem;
+    letter-spacing: 1px;
+  }
+}
+
+/* Very small phones (e.g. 320px-359px) */
+@media (max-width: 359px) {
+  .movies-grid {
+    grid-template-columns: 1fr;
+  }
+  .modal-details-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 
 
