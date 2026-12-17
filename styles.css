@@ -2651,19 +2651,22 @@ body::after {
   }
 
   .clock-unit {
-    min-width: 42px;
+    min-width: 0;
+    flex: 1;
   }
 
   .clock-num {
-    font-size: 1.4rem;
+    font-size: 1.05rem;
+    white-space: nowrap;
   }
 
   .clock-label {
-    font-size: 0.58rem;
+    font-size: 0.54rem;
+    letter-spacing: 0.5px;
   }
 
   .clock-colon {
-    font-size: 1.4rem;
+    font-size: 1.05rem;
     margin-bottom: 10px;
   }
 
