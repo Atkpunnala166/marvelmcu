@@ -2,6 +2,8 @@ $ErrorActionPreference = "Stop"
 
 $RootDir = if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }
 $DbPath = Join-Path $RootDir "users-db.json"
+$SmtpConfigPath = Join-Path $RootDir "smtp-config.json"
+$OtpStore = @{}
 
 $http = [System.Net.HttpListener]::new()
 $http.Prefixes.Add("http://localhost:8080/")
@@ -86,6 +88,41 @@ function Get-PublicUser($acc) {
     }
 }
 
+function Get-SmtpConfig {
+    if (Test-Path $SmtpConfigPath -PathType Leaf) {
+        try {
+            $raw = [System.IO.File]::ReadAllText($SmtpConfigPath, [System.Text.Encoding]::UTF8)
+            $cfg = $raw | ConvertFrom-Json
+            if ($cfg -and -not [string]::IsNullOrWhiteSpace($cfg.email) -and -not [string]::IsNullOrWhiteSpace($cfg.appPassword)) {
+                return $cfg
+            }
+        } catch {
+            Write-Warning "Failed to read smtp-config.json: $_"
+        }
+    }
+    return $null
+}
+
+function Send-OtpEmailSmtp($cfg, [string]$toEmail, [string]$toName, [string]$otpCode) {
+    $hostName = if ($cfg.host) { [string]$cfg.host } else { "smtp.gmail.com" }
+    $portNum = if ($cfg.port) { [int]$cfg.port } else { 587 }
+    $fromName = if ($cfg.fromName) { [string]$cfg.fromName } else { "MCU Order Vault" }
+
+    $mail = [System.Net.Mail.MailMessage]::new()
+    $mail.From = [System.Net.Mail.MailAddress]::new([string]$cfg.email, $fromName)
+    $mail.To.Add($toEmail)
+    $mail.Subject = "MCU Order Vault Verification OTP: $otpCode"
+    $mail.IsBodyHtml = $true
+    $mail.Body = "<div style='font-family:sans-serif;padding:20px;background:#0d0520;color:#ffffff;border-radius:12px;'><h2 style='color:#4cc9f0;'>MCU Order Vault</h2><p>Hi $toName,</p><p>Your 6-digit email verification OTP is:</p><div style='font-size:28px;font-weight:bold;letter-spacing:6px;color:#ffbe0b;margin:16px 0;'>$otpCode</div><p style='color:#c4b5fd;font-size:13px;'>This code is valid for 10 minutes.</p></div>"
+
+    $smtp = [System.Net.Mail.SmtpClient]::new($hostName, $portNum)
+    $smtp.EnableSsl = $true
+    $smtp.Credentials = [System.Net.NetworkCredential]::new([string]$cfg.email, [string]$cfg.appPassword)
+    $smtp.Send($mail)
+    $mail.Dispose()
+    $smtp.Dispose()
+}
+
 function Get-MimeType([string]$filePath) {
     $ext = [System.IO.Path]::GetExtension($filePath).ToLowerInvariant()
     switch ($ext) {
@@ -118,12 +155,45 @@ try {
                     $db = Get-UsersDb
                     Send-Json $response 200 @{ ok = $true; mode = "server"; usersCount = $db.Count }
                 }
+                elseif ($rawPath -eq "/api/auth/send-otp" -and $method -eq "POST") {
+                    $body = Read-JsonBody $request
+                    $email = ([string]$body.email).Trim().ToLowerInvariant()
+                    $name = ([string]$body.name).Trim()
+
+                    if ([string]::IsNullOrWhiteSpace($email) -or [string]::IsNullOrWhiteSpace($name)) {
+                        Send-Json $response 400 @{ ok = $false; error = "Name and Email are required to send OTP." }
+                    } else {
+                        $db = Get-UsersDb
+                        if ($db.ContainsKey($email)) {
+                            Send-Json $response 409 @{ ok = $false; error = "Account with this Email/ID already exists! Please Sign In." }
+                        } else {
+                            $smtpCfg = Get-SmtpConfig
+                            if ($smtpCfg) {
+                                $otpCode = [string](Get-Random -Minimum 100000 -Maximum 1000000)
+                                try {
+                                    Send-OtpEmailSmtp $smtpCfg $email $name $otpCode
+                                    $OtpStore[$email] = @{
+                                        otp       = $otpCode
+                                        expiresAt = (Get-Date).AddMinutes(10)
+                                        attempts  = 0
+                                    }
+                                    Send-Json $response 200 @{ ok = $true; mode = "smtp"; message = "Verification OTP sent to $email" }
+                                } catch {
+                                    Send-Json $response 500 @{ ok = $false; error = "SMTP failed to send OTP email: $($_.Exception.Message)" }
+                                }
+                            } else {
+                                Send-Json $response 200 @{ ok = $true; mode = "client"; smtpConfigured = $false }
+                            }
+                        }
+                    }
+                }
                 elseif ($rawPath -eq "/api/auth/signup" -and $method -eq "POST") {
                     $body = Read-JsonBody $request
                     $email = ([string]$body.email).Trim().ToLowerInvariant()
                     $name = ([string]$body.name).Trim()
                     $heroAlias = ([string]$body.heroAlias).Trim()
                     $passwordHash = [string]$body.passwordHash
+                    $otpInput = ([string]$body.otp).Trim()
                     $watched = Get-SafeWatchedArray $body.watchedMovies
 
                     if ([string]::IsNullOrWhiteSpace($email) -or [string]::IsNullOrWhiteSpace($name) -or [string]::IsNullOrWhiteSpace($passwordHash)) {
@@ -133,23 +203,50 @@ try {
                         if ($db.ContainsKey($email)) {
                             Send-Json $response 409 @{ ok = $false; error = "Account with this Email/ID already exists! Please Sign In." }
                         } else {
-                            $now = (Get-Date).ToUniversalTime().ToString("o")
-                            $acc = @{
-                                name          = $name
-                                email         = $email
-                                heroAlias     = $heroAlias
-                                passwordHash  = $passwordHash
-                                password      = ""
-                                isGoogle      = $false
-                                googleSub     = ""
-                                picture       = ""
-                                createdAt     = $now
-                                updatedAt     = $now
-                                watchedMovies = $watched
+                            $otpOk = $true
+                            $otpError = ""
+                            if ($OtpStore.ContainsKey($email)) {
+                                $entry = $OtpStore[$email]
+                                if ((Get-Date) -gt $entry.expiresAt) {
+                                    $OtpStore.Remove($email)
+                                    $otpOk = $false
+                                    $otpError = "OTP expired. Please request a new OTP."
+                                } elseif ($entry.attempts -ge 5) {
+                                    $OtpStore.Remove($email)
+                                    $otpOk = $false
+                                    $otpError = "Too many incorrect OTP attempts. Please request a new OTP."
+                                } elseif ($entry.otp -ne $otpInput) {
+                                    $entry.attempts = $entry.attempts + 1
+                                    $OtpStore[$email] = $entry
+                                    $otpOk = $false
+                                    $otpError = "Invalid 6-digit OTP code. Please check your email."
+                                } else {
+                                    $OtpStore.Remove($email)
+                                }
                             }
-                            $db[$email] = $acc
-                            Save-UsersDb $db
-                            Send-Json $response 200 @{ ok = $true; user = (Get-PublicUser $acc); watchedMovies = $watched }
+
+                            if (-not $otpOk) {
+                                Send-Json $response 400 @{ ok = $false; error = $otpError }
+                            } else {
+                                $now = (Get-Date).ToUniversalTime().ToString("o")
+                                $acc = @{
+                                    name          = $name
+                                    email         = $email
+                                    heroAlias     = $heroAlias
+                                    passwordHash  = $passwordHash
+                                    password      = ""
+                                    isGoogle      = $false
+                                    emailVerified = $true
+                                    googleSub     = ""
+                                    picture       = ""
+                                    createdAt     = $now
+                                    updatedAt     = $now
+                                    watchedMovies = $watched
+                                }
+                                $db[$email] = $acc
+                                Save-UsersDb $db
+                                Send-Json $response 200 @{ ok = $true; user = (Get-PublicUser $acc); watchedMovies = $watched }
+                            }
                         }
                     }
                 }
@@ -287,7 +384,7 @@ try {
 
                 if (-not $fullPath.StartsWith($RootDir, [System.StringComparison]::OrdinalIgnoreCase)) {
                     $response.StatusCode = 403
-                } elseif ((Test-Path $fullPath -PathType Leaf) -and ([System.IO.Path]::GetFileName($fullPath) -ne "users-db.json")) {
+                } elseif ((Test-Path $fullPath -PathType Leaf) -and (@("users-db.json", "smtp-config.json") -notcontains [System.IO.Path]::GetFileName($fullPath))) {
                     $bytes = [System.IO.File]::ReadAllBytes($fullPath)
                     $response.ContentType = Get-MimeType $fullPath
                     $response.ContentLength64 = $bytes.Length

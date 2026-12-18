@@ -8,9 +8,11 @@
   <meta name="description" content="Explore the complete Marvel Cinematic Universe (MCU) movie timeline in release and chronological order across Phase 1 to Phase 6 with full movie details, heroes, infinity stone lore, and watch tracker.">
   
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=29.0">
+  <link rel="stylesheet" href="styles.css?v=31.0">
   <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <!-- EmailJS Browser SDK (for Email OTP verification on static hosting) -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
 </head>
 <body>
 
@@ -99,6 +101,18 @@
         </div>
         <div id="spotlightTelegramStatus" class="telegram-inline-status"></div>
       </div>
+    </section>
+
+    <!-- UPCOMING NEXT MAIN LISTING: AVENGERS: SECRET WARS -->
+    <section class="secret-wars-coming-strip" id="secretWarsStrip">
+      <div class="sw-strip-left">
+        <span class="sw-coming-pill">⏳ COMING SOON</span>
+        <div class="sw-strip-text">
+          <strong>AVENGERS: SECRET WARS</strong>
+          <span>December 17, 2027 • Directed by Anthony &amp; Joe Russo • Multiverse Saga Grand Finale</span>
+        </div>
+      </div>
+      <button id="secretWarsDetailsBtn" type="button" class="sw-strip-btn">PREVIEW DETAILS &rarr;</button>
     </section>
 
     <!-- MINIMAL WATCH TRACKER BAR -->
@@ -223,25 +237,42 @@
         <button id="authTabSignIn" class="auth-tab-btn">AGENT LOGIN (SIGN IN)</button>
       </div>
 
-      <!-- SIGN UP FORM -->
+      <!-- SIGN UP FORM (2-STEP WITH EMAIL OTP VERIFICATION) -->
       <form id="signUpForm" class="auth-form active">
-        <div class="form-group">
-          <label>Full Agent Name</label>
-          <input type="text" id="signUpName" required placeholder="e.g. Tony Stark, Peter Parker">
+        <div id="signUpStep1" class="signup-step-group">
+          <div class="form-group">
+            <label>Full Agent Name</label>
+            <input type="text" id="signUpName" required placeholder="e.g. Tony Stark, Peter Parker">
+          </div>
+          <div class="form-group">
+            <label>Agent Email / User ID</label>
+            <input type="email" id="signUpEmail" required placeholder="e.g. agent@stark.com">
+          </div>
+          <div class="form-group">
+            <label>Favorite Superhero Alias</label>
+            <input type="text" id="signUpHero" placeholder="e.g. Iron Man, Spider-Man, Thor">
+          </div>
+          <div class="form-group">
+            <label>Secret Passcode (Used for Future Sign In)</label>
+            <input type="password" id="signUpPassword" required minlength="4" placeholder="••••••••">
+          </div>
+          <button type="button" id="sendOtpBtn" class="auth-submit-btn">📧 SEND VERIFICATION OTP</button>
         </div>
-        <div class="form-group">
-          <label>Agent Email / User ID</label>
-          <input type="email" id="signUpEmail" required placeholder="e.g. agent@stark.com">
+
+        <div id="signUpStep2" class="signup-step-group" style="display: none;">
+          <div id="otpSentNotice" class="google-manual-note">
+            📧 Enter the 6-digit verification OTP sent to your email.
+          </div>
+          <div class="form-group">
+            <label>6-Digit Email OTP Code</label>
+            <input type="text" id="signUpOtpInput" maxlength="6" inputmode="numeric" pattern="[0-9]{6}" placeholder="e.g. 482910" class="otp-code-input">
+          </div>
+          <button type="submit" id="verifyOtpSubmitBtn" class="auth-submit-btn">✅ VERIFY OTP &amp; CREATE ACCOUNT</button>
+          <div class="otp-secondary-actions">
+            <button type="button" id="resendOtpBtn" class="otp-link-btn">↻ RESEND OTP</button>
+            <button type="button" id="editSignUpDetailsBtn" class="otp-link-btn">← CHANGE EMAIL / PASSCODE</button>
+          </div>
         </div>
-        <div class="form-group">
-          <label>Favorite Superhero Alias</label>
-          <input type="text" id="signUpHero" placeholder="e.g. Iron Man, Spider-Man, Thor">
-        </div>
-        <div class="form-group">
-          <label>Secret Passcode</label>
-          <input type="password" id="signUpPassword" required placeholder="••••••••">
-        </div>
-        <button type="submit" class="auth-submit-btn">⚡ REGISTER STARK AGENT ACCOUNT</button>
       </form>
 
       <!-- SIGN IN FORM -->
@@ -264,68 +295,85 @@
     </div>
   </div>
 
-  <!-- MOVIE DETAIL MODAL: 3-COLUMN NO-SCROLL LAYOUT -->
+  <!-- FUTURISTIC ZERO-SCROLL MOVIE DETAIL HUD MODAL -->
   <div id="modalOverlay" class="modal-overlay">
-    <div class="modal-card">
+    <div class="modal-card futuristic-hud-modal">
       <button id="modalCloseBtn" class="modal-close-btn" aria-label="Close modal">&times;</button>
 
-      <!-- COL 1: POSTER -->
+      <!-- COL 1: POSTER + ACTIONS + PLATFORMS -->
       <div class="modal-poster-col">
-        <img id="modalPoster" src="" alt="Movie Poster" class="modal-poster-img" referrerpolicy="no-referrer">
-        <button id="modalWatchBtn" class="toggle-watched-btn">+ MARK AS WATCHED</button>
+        <div class="hud-poster-frame">
+          <img id="modalPoster" src="" alt="Movie Poster" class="modal-poster-img" referrerpolicy="no-referrer">
+        </div>
+        <div class="hud-left-controls">
+          <button id="modalWatchBtn" class="toggle-watched-btn">+ MARK AS WATCHED</button>
+          <div class="media-actions-row hud-action-grid">
+            <a id="modalTrailerBtn" href="#" target="_blank" rel="noopener noreferrer" class="modal-media-btn trailer-btn">
+              <span class="btn-icon">▶</span>
+              <span>TRAILER</span>
+            </a>
+            <a id="modalWatchMovieBtn" href="#" target="_blank" rel="noopener noreferrer" class="modal-media-btn stream-btn">
+              <span class="btn-icon">🍿</span>
+              <span>OFFICIAL</span>
+            </a>
+            <button id="modalTelegramBtn" type="button" class="modal-media-btn telegram-btn">
+              <span class="btn-icon">✈️</span>
+              <span>TELEGRAM</span>
+            </button>
+          </div>
+          <div id="modalTelegramStatus" class="telegram-inline-status"></div>
+          <div id="modalPlatformsList" class="platforms-badges-row"></div>
+        </div>
       </div>
 
-      <!-- COL 2: MAIN DETAILS -->
+      <!-- COL 2: TELEMETRY HEADER + SYNOPSIS + COMPACT SPECS + RATINGS -->
       <div class="modal-info-col">
-        <div>
+        <div class="hud-title-block">
           <div class="modal-header-meta">
+            <span class="hud-telemetry-tag">SYS // MCU ARCHIVE</span>
             <span id="modalPhase" style="font-weight:bold;">PHASE 1</span>
             <span style="opacity:0.4;">•</span>
             <span id="modalSaga" class="modal-saga-badge">THE INFINITY SAGA</span>
+            <span id="modalUpcomingBanner" class="upcoming-heading-banner hud-inline-upcoming" style="display:none;">COMING SOON</span>
           </div>
           <h2 id="modalTitle" class="modal-title">Movie Title</h2>
         </div>
 
-        <div id="modalUpcomingBanner" class="upcoming-heading-banner" style="display:none;">
-          ⚡ UPCOMING MCU MOVIE EVENT
-        </div>
-
         <p id="modalSynopsis" class="modal-synopsis">Synopsis here...</p>
 
-        <div class="modal-details-grid">
-          <div>
+        <div class="modal-details-grid hud-specs-grid">
+          <div class="hud-spec-cell">
             <div class="detail-item-title">Release Date</div>
             <div id="modalRelease" class="detail-item-value">-</div>
           </div>
-          <div>
+          <div class="hud-spec-cell">
             <div class="detail-item-title">Runtime</div>
             <div id="modalDuration" class="detail-item-value">-</div>
           </div>
-          <div>
+          <div class="hud-spec-cell">
             <div class="detail-item-title">Director</div>
             <div id="modalDirector" class="detail-item-value">-</div>
           </div>
-          <div>
+          <div class="hud-spec-cell">
             <div class="detail-item-title">Box Office</div>
             <div id="modalBoxOffice" class="detail-item-value">-</div>
           </div>
-          <div>
-            <div class="detail-item-title">Villain</div>
+          <div class="hud-spec-cell">
+            <div class="detail-item-title">Antagonist / Villain</div>
             <div id="modalVillain" class="detail-item-value">-</div>
           </div>
-          <div>
+          <div class="hud-spec-cell">
             <div class="detail-item-title">Key Superheroes</div>
             <div id="modalHeroes" class="detail-item-value">-</div>
           </div>
-          <div style="grid-column:1/-1;">
-            <div class="detail-item-title">Infinity Stone / Multiverse Connection</div>
+          <div class="hud-spec-cell hud-spec-wide">
+            <div class="detail-item-title">Infinity Stone / Multiverse Lore</div>
             <div id="modalInfinity" class="detail-item-value" style="color:var(--sky-cyan);font-weight:600;">-</div>
           </div>
         </div>
 
-        <!-- THREE RATINGS PANEL -->
-        <div>
-          <div class="detail-item-title" style="margin-bottom:0.4rem;">⭐ CRITIC &amp; COMMUNITY RATINGS</div>
+        <!-- THREE RATINGS HUD BAR -->
+        <div class="hud-ratings-wrap">
           <div class="ratings-three-panel">
             <div class="rating-badge-item">
               <span class="rating-icon">🟡 IMDb</span>
@@ -341,39 +389,13 @@
             </div>
           </div>
         </div>
-
-        <!-- STREAMING, TRAILER & TELEGRAM PANEL -->
-        <div class="modal-media-section">
-          <div class="detail-item-title">🎬 LINKS, TRAILERS &amp; TELEGRAM</div>
-          <div class="media-actions-row">
-            <a id="modalTrailerBtn" href="#" target="_blank" rel="noopener noreferrer" class="modal-media-btn trailer-btn">
-              <span class="btn-icon">▶</span>
-              <span>TRAILER</span>
-            </a>
-            <a id="modalWatchMovieBtn" href="#" target="_blank" rel="noopener noreferrer" class="modal-media-btn stream-btn">
-              <span class="btn-icon">🍿</span>
-              <span>OFFICIAL PAGE</span>
-            </a>
-            <button id="modalTelegramBtn" type="button" class="modal-media-btn telegram-btn">
-              <span class="btn-icon">✈️</span>
-              <span>TELEGRAM</span>
-            </button>
-          </div>
-          <div id="modalTelegramStatus" class="telegram-inline-status"></div>
-          <div class="stream-platforms-wrapper">
-            <div id="modalPlatformsList" class="platforms-badges-row">
-              <!-- Dynamically populated inline -->
-            </div>
-          </div>
-        </div>
       </div>
 
-      <!-- COL 3: KEY STORY HIGHLIGHTS & RE-RELEASE LORE — visible on right -->
+      <!-- COL 3: KEY STORY HIGHLIGHTS & RE-RELEASE LORE -->
       <div class="modal-highlights-col">
-        <!-- RE-RELEASE SPECIAL EDITION HUD BOX (Shown if movie has theatrical re-release) -->
         <div id="modalReReleaseSection" class="modal-rerelease-box" style="display: none;">
           <div class="rerelease-header-badge">
-            <span>🎟️ THEATRICAL RE-RELEASE EDITION</span>
+            <span>🎟️ THEATRICAL RE-RELEASE</span>
           </div>
           <h4 id="modalReReleaseTitle" class="rerelease-title">Bring Back Edition</h4>
           <div class="rerelease-meta-row">
@@ -381,7 +403,7 @@
             <span id="modalReReleaseBoxOffice" class="rerelease-record">💰 $2.798 Billion</span>
           </div>
           <p id="modalReReleaseNotes" class="rerelease-notes">Re-release notes here...</p>
-          <div class="rerelease-bonus-heading">✨ EXCLUSIVE RE-RELEASE BONUS CONTENT:</div>
+          <div class="rerelease-bonus-heading">✨ BONUS CONTENT:</div>
           <ul id="modalReReleaseBonusList" class="rerelease-bonus-list"></ul>
         </div>
 
@@ -427,11 +449,12 @@
   <!-- CONFETTI PARTY POPPER CANVAS OVERLAY -->
   <canvas id="celebrationCanvas" class="celebration-canvas"></canvas>
 
-  <!-- JavaScript Modules with Cache Busting v29.0 -->
+  <!-- JavaScript Modules with Cache Busting v31.0 -->
   <script src="google-config.js?v=29.0"></script>
+  <script src="email-config.js?v=31.0"></script>
   <script src="telegram-config.js?v=29.0"></script>
-  <script src="data.js?v=29.0"></script>
+  <script src="data.js?v=30.0"></script>
   <script src="posters.js?v=29.0"></script>
-  <script src="app.js?v=29.0"></script>
+  <script src="app.js?v=31.0"></script>
 </body>
 </html>

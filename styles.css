@@ -3799,6 +3799,427 @@ body::before {
   }
 }
 
+/* ═══════════════════════════════════════════
+   SECRET WARS COMING SOON MAIN STRIP & FUTURISTIC ZERO-SCROLL MODAL
+   ═══════════════════════════════════════════ */
+.secret-wars-coming-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  background: linear-gradient(135deg, rgba(114, 9, 183, 0.16), rgba(14, 12, 24, 0.92));
+  border: 1px solid rgba(255, 190, 11, 0.38);
+  border-left: 4px solid var(--molten-gold);
+  border-radius: 14px;
+  padding: 0.85rem 1.25rem;
+  margin-bottom: 1.4rem;
+}
+
+.sw-strip-left {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.sw-coming-pill {
+  font-family: var(--font-tech);
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #1a0a00;
+  background: linear-gradient(135deg, var(--molten-gold), #ffe082);
+  padding: 4px 11px;
+  border-radius: 20px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.sw-strip-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sw-strip-text strong {
+  font-family: var(--font-heading);
+  font-size: 1rem;
+  letter-spacing: 1px;
+  color: #ffffff;
+}
+
+.sw-strip-text span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.sw-strip-btn {
+  background: rgba(255, 190, 11, 0.14);
+  border: 1px solid rgba(255, 190, 11, 0.55);
+  color: var(--molten-gold);
+  font-family: var(--font-tech);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 22px;
+  cursor: pointer;
+  letter-spacing: 0.8px;
+  transition: var(--t-fast);
+  white-space: nowrap;
+}
+
+.sw-strip-btn:hover {
+  background: var(--molten-gold);
+  color: #1a0a00;
+}
+
+.coming-soon-badge-card {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  background: linear-gradient(135deg, #ffbe0b, #fb8500);
+  color: #1a0a00;
+  font-family: var(--font-tech);
+  font-size: 0.62rem;
+  font-weight: 900;
+  padding: 4px 9px;
+  border-radius: 20px;
+  letter-spacing: 0.8px;
+  box-shadow: 0 4px 12px rgba(255, 190, 11, 0.35);
+  z-index: 6;
+}
+
+/* ── FUTURISTIC ZERO-SCROLL HUD MODAL ── */
+.modal-card.futuristic-hud-modal {
+  max-width: 1340px;
+  width: 96%;
+  height: min(90vh, 720px);
+  grid-template-columns: 265px 1fr 275px;
+  background:
+    linear-gradient(rgba(76, 201, 240, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(76, 201, 240, 0.03) 1px, transparent 1px),
+    linear-gradient(160deg, rgba(9, 10, 22, 0.98) 0%, rgba(16, 8, 34, 0.98) 100%);
+  background-size: 26px 26px, 26px 26px, 100% 100%;
+  border: 1px solid rgba(76, 201, 240, 0.42);
+  box-shadow:
+    0 0 45px rgba(76, 201, 240, 0.16),
+    0 0 24px rgba(123, 47, 247, 0.25),
+    inset 0 0 32px rgba(76, 201, 240, 0.05);
+}
+
+.modal-card.futuristic-hud-modal::before {
+  background: linear-gradient(90deg, transparent, var(--sky-cyan), var(--royal-purple), var(--sky-cyan), transparent);
+}
+
+.modal-card.futuristic-hud-modal .modal-poster-col {
+  padding: 1rem;
+  gap: 0.7rem;
+  justify-content: flex-start;
+  background: rgba(6, 7, 16, 0.85);
+  border-right: 1px solid rgba(76, 201, 240, 0.18);
+}
+
+.hud-poster-frame {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(76, 201, 240, 0.25);
+  border-radius: 12px;
+  background: #06070f;
+  padding: 6px;
+  overflow: hidden;
+}
+
+.modal-card.futuristic-hud-modal .modal-poster-img {
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 8px;
+}
+
+.hud-left-controls {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.modal-card.futuristic-hud-modal #modalWatchBtn {
+  border-radius: 10px;
+  border: 1px solid rgba(177, 74, 237, 0.55);
+  padding: 10px 10px;
+  font-size: 0.7rem;
+}
+
+.hud-action-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0;
+}
+
+.hud-action-grid .modal-media-btn {
+  padding: 8px 4px;
+  border-radius: 10px;
+  font-size: 0.6rem;
+  letter-spacing: 0.4px;
+  gap: 4px;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.modal-card.futuristic-hud-modal .telegram-inline-status {
+  margin-top: 0;
+  font-size: 0.64rem;
+  text-align: center;
+  min-height: 0;
+}
+
+.modal-card.futuristic-hud-modal .platforms-badges-row {
+  justify-content: center;
+  gap: 0.35rem;
+}
+
+.modal-card.futuristic-hud-modal .platform-badge {
+  font-size: 0.6rem;
+  padding: 3px 8px;
+}
+
+/* Center Column: Zero-scroll balanced stack */
+.modal-card.futuristic-hud-modal .modal-info-col {
+  padding: 1.15rem 1.3rem;
+  gap: 0.65rem;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.hud-telemetry-tag {
+  font-family: var(--font-tech);
+  font-size: 0.62rem;
+  color: var(--sky-cyan);
+  background: rgba(76, 201, 240, 0.1);
+  border: 1px solid rgba(76, 201, 240, 0.35);
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 1px;
+}
+
+.hud-inline-upcoming {
+  margin: 0;
+  padding: 2px 9px;
+  font-size: 0.62rem;
+  letter-spacing: 0.8px;
+  border-width: 1px;
+  border-radius: 20px;
+  animation: none;
+  box-shadow: none;
+}
+
+.modal-card.futuristic-hud-modal .modal-title {
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+  margin-top: 0.35rem;
+}
+
+.modal-card.futuristic-hud-modal .modal-synopsis {
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #d6ccff;
+  margin: 0;
+}
+
+.hud-specs-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding: 0.7rem;
+  background: rgba(12, 14, 30, 0.78);
+  border: 1px solid rgba(76, 201, 240, 0.2);
+  border-radius: 12px;
+  box-shadow: inset 0 0 18px rgba(76, 201, 240, 0.04);
+}
+
+.hud-spec-cell {
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-radius: 8px;
+  padding: 0.45rem 0.6rem;
+}
+
+.hud-spec-wide {
+  grid-column: 1 / -1;
+}
+
+.modal-card.futuristic-hud-modal .detail-item-title {
+  font-size: 0.6rem;
+  color: var(--sky-cyan);
+  margin-bottom: 0.2rem;
+  letter-spacing: 0.8px;
+}
+
+.modal-card.futuristic-hud-modal .detail-item-value {
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+.hud-ratings-wrap .ratings-three-panel {
+  margin-top: 0;
+  gap: 0.6rem;
+}
+
+.modal-card.futuristic-hud-modal .rating-badge-item {
+  padding: 8px 6px;
+  gap: 3px;
+  background: rgba(12, 14, 30, 0.85);
+  border-color: rgba(76, 201, 240, 0.22);
+}
+
+.modal-card.futuristic-hud-modal .rating-score-red {
+  font-size: 1rem;
+}
+
+/* Right Column: Holographic Story Highlights */
+.modal-card.futuristic-hud-modal .modal-highlights-col {
+  background: rgba(8, 10, 24, 0.82);
+  border-left: 1px solid rgba(76, 201, 240, 0.18);
+  padding: 1rem 1rem;
+  overflow: hidden;
+  gap: 0.75rem;
+}
+
+.modal-card.futuristic-hud-modal .key-highlights-box {
+  padding: 0;
+}
+
+.modal-card.futuristic-hud-modal .key-highlights-list {
+  font-size: 0.79rem;
+  line-height: 1.5;
+  padding-left: 1rem;
+}
+
+.modal-card.futuristic-hud-modal .modal-rerelease-box {
+  padding: 0.75rem 0.85rem;
+  margin-bottom: 0;
+}
+
+@media (max-height: 690px) {
+  .modal-card.futuristic-hud-modal .modal-info-col {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 1024px) {
+  .modal-card.futuristic-hud-modal {
+    grid-template-columns: 230px 1fr;
+    height: min(92vh, 760px);
+  }
+}
+
+@media (max-width: 768px) {
+  .secret-wars-coming-strip {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.85rem 1rem;
+    gap: 0.65rem;
+  }
+  .sw-strip-btn {
+    width: 100%;
+    text-align: center;
+  }
+  .coming-soon-badge-card {
+    top: 6px;
+    right: 6px;
+    font-size: 0.52rem;
+    padding: 3px 6px;
+  }
+  .modal-card.futuristic-hud-modal {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    max-height: 93vh;
+    overflow-y: auto;
+  }
+  .modal-card.futuristic-hud-modal .modal-poster-col {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    align-items: center;
+    padding: 0.85rem 3rem 0.85rem 0.85rem;
+    gap: 0.75rem;
+    border-right: none;
+    border-bottom: 1px solid rgba(76, 201, 240, 0.2);
+  }
+  .hud-poster-frame {
+    width: 88px;
+    height: 128px;
+    padding: 3px;
+  }
+  .hud-action-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .modal-card.futuristic-hud-modal .modal-info-col {
+    padding: 0.9rem;
+    gap: 0.65rem;
+    overflow: visible;
+  }
+  .hud-specs-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+    padding: 0.55rem;
+  }
+  .modal-card.futuristic-hud-modal .modal-highlights-col {
+    border-left: none;
+    border-top: 1px solid rgba(76, 201, 240, 0.2);
+    padding: 0.9rem;
+    overflow: visible;
+  }
+}
+
+/* ── EMAIL OTP VERIFICATION STEP ── */
+.signup-step-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.otp-code-input {
+  text-align: center;
+  font-family: var(--font-tech) !important;
+  font-size: 1.25rem !important;
+  font-weight: 800;
+  letter-spacing: 8px;
+}
+
+.otp-secondary-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.otp-link-btn {
+  background: transparent;
+  border: 1px solid rgba(177, 74, 237, 0.35);
+  color: var(--text-muted);
+  font-family: var(--font-tech);
+  font-size: 0.64rem;
+  padding: 6px 11px;
+  border-radius: 20px;
+  cursor: pointer;
+  transition: var(--t-fast);
+}
+
+.otp-link-btn:hover {
+  border-color: var(--sky-cyan);
+  color: var(--sky-cyan);
+}
+
+
+
 
 
 

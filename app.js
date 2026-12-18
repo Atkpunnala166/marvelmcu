@@ -50,6 +50,14 @@ class MCUApp {
     this.authTabSignUp = document.getElementById("authTabSignUp");
     this.authTabSignIn = document.getElementById("authTabSignIn");
     this.signUpForm = document.getElementById("signUpForm");
+    this.signUpStep1 = document.getElementById("signUpStep1");
+    this.signUpStep2 = document.getElementById("signUpStep2");
+    this.sendOtpBtn = document.getElementById("sendOtpBtn");
+    this.resendOtpBtn = document.getElementById("resendOtpBtn");
+    this.editSignUpDetailsBtn = document.getElementById("editSignUpDetailsBtn");
+    this.signUpOtpInput = document.getElementById("signUpOtpInput");
+    this.otpSentNotice = document.getElementById("otpSentNotice");
+    this.pendingOtp = null;
     this.signInForm = document.getElementById("signInForm");
     this.authStatusMsg = document.getElementById("authStatusMsg");
 
@@ -275,12 +283,22 @@ class MCUApp {
     const minsEl = document.getElementById("doomMins");
     const secsEl = document.getElementById("doomSecs");
     const detailsBtn = document.getElementById("doomsdayDetailsBtn");
+    const swDetailsBtn = document.getElementById("secretWarsDetailsBtn");
 
     if (detailsBtn) {
       detailsBtn.addEventListener("click", () => {
         const doomsdayMovie = this.movies.find((m) => m.id === "avengers-doomsday");
         if (doomsdayMovie) {
           this.openModal(doomsdayMovie);
+        }
+      });
+    }
+
+    if (swDetailsBtn) {
+      swDetailsBtn.addEventListener("click", () => {
+        const swMovie = this.movies.find((m) => m.id === "avengers-secret-wars");
+        if (swMovie) {
+          this.openModal(swMovie);
         }
       });
     }
@@ -431,8 +449,143 @@ class MCUApp {
       this.authTabSignIn.classList.remove("active");
       this.signUpForm.style.display = "flex";
       this.signInForm.style.display = "none";
+      this.resetSignUpSteps();
     }
     this.setAuthStatus("", "");
+  }
+
+  resetSignUpSteps() {
+    this.pendingOtp = null;
+    if (this.signUpStep1) this.signUpStep1.style.display = "flex";
+    if (this.signUpStep2) this.signUpStep2.style.display = "none";
+    if (this.signUpOtpInput) this.signUpOtpInput.value = "";
+  }
+
+  generateSixDigitOtp() {
+    try {
+      if (window.crypto && window.crypto.getRandomValues) {
+        const arr = new Uint32Array(1);
+        window.crypto.getRandomValues(arr);
+        return String(100000 + (arr[0] % 900000));
+      }
+    } catch {
+      // Fallback below
+    }
+    return String(Math.floor(100000 + Math.random() * 900000));
+  }
+
+  async sendSignUpOtp() {
+    const name = (document.getElementById("signUpName")?.value || "").trim();
+    const email = this.normalizeEmail(document.getElementById("signUpEmail")?.value || "");
+    const password = document.getElementById("signUpPassword")?.value || "";
+
+    if (!name || !email || !email.includes("@")) {
+      this.setAuthStatus("error", "❌ Please enter a valid Agent Name and Email address.");
+      return;
+    }
+    if (password.length < 4) {
+      this.setAuthStatus("error", "❌ Secret Passcode must be at least 4 characters.");
+      return;
+    }
+
+    if (this.sendOtpBtn) {
+      this.sendOtpBtn.disabled = true;
+      this.sendOtpBtn.textContent = "⏳ SENDING OTP...";
+    }
+    this.setAuthStatus("", "📧 Sending verification OTP to your email...");
+
+    try {
+      const serverOtpRes = await this.apiRequest("/api/auth/send-otp", {
+        method: "POST",
+        body: JSON.stringify({ name, email })
+      });
+
+      if (serverOtpRes) {
+        if (!serverOtpRes.ok) {
+          this.setAuthStatus("error", `❌ ${(serverOtpRes.data && serverOtpRes.data.error) || "Could not send OTP."}`);
+          return;
+        }
+        if (serverOtpRes.data && serverOtpRes.data.mode === "smtp") {
+          this.pendingOtp = {
+            email,
+            mode: "smtp",
+            expiresAt: Date.now() + 10 * 60 * 1000,
+            attempts: 0
+          };
+          if (this.signUpStep1) this.signUpStep1.style.display = "none";
+          if (this.signUpStep2) this.signUpStep2.style.display = "flex";
+          if (this.otpSentNotice) {
+            this.otpSentNotice.textContent = `📧 A 6-digit verification OTP was sent to ${email}. Enter it below to complete registration.`;
+          }
+          if (this.signUpOtpInput) this.signUpOtpInput.focus();
+          this.setAuthStatus("success", "✅ Verification OTP sent to your email!");
+          return;
+        }
+      } else if (this.accounts[email]) {
+        this.setAuthStatus("error", "❌ Account with this Email/ID already exists! Try Sign In.");
+        return;
+      }
+
+      // Client-side EmailJS OTP (works on GitHub Pages & localhost)
+      const emailCfg = window.MCU_EMAIL_CONFIG || {};
+      const publicKey = String(emailCfg.emailjsPublicKey || "").trim();
+      const serviceId = String(emailCfg.emailjsServiceId || "").trim();
+      const templateId = String(emailCfg.emailjsTemplateId || "").trim();
+      const expiryMins = Number(emailCfg.otpExpiryMinutes) || 10;
+
+      const otp = this.generateSixDigitOtp();
+      const otpHash = await this.hashPassword(`${otp}:${email}`);
+
+      if (publicKey && serviceId && templateId && window.emailjs) {
+        window.emailjs.init({ publicKey });
+        await window.emailjs.send(serviceId, templateId, {
+          to_email: email,
+          to_name: name,
+          otp_code: otp,
+          expiry_minutes: String(expiryMins),
+          app_name: "MCU Order Vault"
+        });
+
+        this.pendingOtp = {
+          email,
+          otpHash,
+          mode: "emailjs",
+          expiresAt: Date.now() + expiryMins * 60 * 1000,
+          attempts: 0
+        };
+        if (this.signUpStep1) this.signUpStep1.style.display = "none";
+        if (this.signUpStep2) this.signUpStep2.style.display = "flex";
+        if (this.otpSentNotice) {
+          this.otpSentNotice.textContent = `📧 A 6-digit OTP has been sent to ${email}. Check your inbox (or spam) and enter it below.`;
+        }
+        if (this.signUpOtpInput) this.signUpOtpInput.focus();
+        this.setAuthStatus("success", "✅ Verification OTP sent to your email!");
+        return;
+      }
+
+      // Preview fallback when EmailJS / SMTP is not configured yet
+      this.pendingOtp = {
+        email,
+        otpHash,
+        mode: "preview",
+        expiresAt: Date.now() + expiryMins * 60 * 1000,
+        attempts: 0
+      };
+      if (this.signUpStep1) this.signUpStep1.style.display = "none";
+      if (this.signUpStep2) this.signUpStep2.style.display = "flex";
+      if (this.otpSentNotice) {
+        this.otpSentNotice.innerHTML = `ℹ️ EmailJS is not configured in <code>email-config.js</code> yet. Preview OTP for testing: <strong>${otp}</strong>`;
+      }
+      if (this.signUpOtpInput) this.signUpOtpInput.focus();
+      this.setAuthStatus("success", `📧 Preview OTP ready (${otp}). Add EmailJS keys in email-config.js for live emails.`);
+    } catch (err) {
+      this.setAuthStatus("error", "❌ Failed to send verification email. Check EmailJS settings or connection.");
+    } finally {
+      if (this.sendOtpBtn) {
+        this.sendOtpBtn.disabled = false;
+        this.sendOtpBtn.textContent = "📧 SEND VERIFICATION OTP";
+      }
+    }
   }
 
   openAuthModal(defaultTab = "signin") {
@@ -666,18 +819,64 @@ class MCUApp {
       });
     }
 
-    // Sign Up Form Submit
+    // Sign Up OTP Buttons + Form Submit
+    if (this.sendOtpBtn) {
+      this.sendOtpBtn.addEventListener("click", () => this.sendSignUpOtp());
+    }
+    if (this.resendOtpBtn) {
+      this.resendOtpBtn.addEventListener("click", () => this.sendSignUpOtp());
+    }
+    if (this.editSignUpDetailsBtn) {
+      this.editSignUpDetailsBtn.addEventListener("click", () => {
+        this.resetSignUpSteps();
+        this.setAuthStatus("", "");
+      });
+    }
+
     if (this.signUpForm) {
       this.signUpForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+
+        // If user pressed Enter in Step 1, send OTP instead of skipping verification
+        if (!this.signUpStep2 || this.signUpStep2.style.display === "none") {
+          await this.sendSignUpOtp();
+          return;
+        }
+
         const name = document.getElementById("signUpName").value.trim();
         const email = this.normalizeEmail(document.getElementById("signUpEmail").value);
         const heroAlias = document.getElementById("signUpHero").value.trim();
         const password = document.getElementById("signUpPassword").value;
+        const otpInput = (this.signUpOtpInput ? this.signUpOtpInput.value : "").trim();
 
         if (!name || !email || !password) {
           this.setAuthStatus("error", "❌ Please fill in Name, Email, and Secret Passcode.");
           return;
+        }
+        if (!this.pendingOtp || this.pendingOtp.email !== email) {
+          this.setAuthStatus("error", "❌ Please request a verification OTP first.");
+          return;
+        }
+        if (Date.now() > this.pendingOtp.expiresAt) {
+          this.setAuthStatus("error", "❌ OTP expired. Click 'RESEND OTP' for a new code.");
+          return;
+        }
+        if (!/^\d{6}$/.test(otpInput)) {
+          this.setAuthStatus("error", "❌ Please enter the 6-digit numeric OTP code.");
+          return;
+        }
+
+        if (this.pendingOtp.mode !== "smtp") {
+          if (this.pendingOtp.attempts >= 5) {
+            this.setAuthStatus("error", "❌ Too many incorrect OTP attempts. Click 'RESEND OTP'.");
+            return;
+          }
+          const enteredHash = await this.hashPassword(`${otpInput}:${email}`);
+          if (enteredHash !== this.pendingOtp.otpHash) {
+            this.pendingOtp.attempts += 1;
+            this.setAuthStatus("error", "❌ Invalid 6-digit OTP code. Please check your email.");
+            return;
+          }
         }
 
         const passwordHash = await this.hashPassword(password);
@@ -690,6 +889,8 @@ class MCUApp {
             email,
             heroAlias,
             passwordHash,
+            otp: otpInput,
+            emailVerified: true,
             watchedMovies: guestWatched
           })
         });
@@ -702,16 +903,18 @@ class MCUApp {
           this.accounts[email] = {
             ...res.data.user,
             passwordHash,
+            emailVerified: true,
             createdAt: new Date().toISOString(),
             watchedMovies: guestWatched
           };
           localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
           if (guestWatched.length > 0) localStorage.removeItem("mcu_watched_movies");
           this.signUpForm.reset();
+          this.resetSignUpSteps();
           this.applyAuthenticatedSession(
             res.data.user,
             res.data.watchedMovies || guestWatched,
-            "⚡ STARK AGENT ACCOUNT REGISTERED & LOGGED IN!"
+            "⚡ EMAIL VERIFIED & STARK ACCOUNT CREATED!"
           );
           return;
         }
@@ -728,6 +931,7 @@ class MCUApp {
           heroAlias,
           passwordHash,
           isGoogle: false,
+          emailVerified: true,
           createdAt: new Date().toISOString(),
           watchedMovies: guestWatched
         };
@@ -736,11 +940,12 @@ class MCUApp {
         localStorage.setItem("mcu_user_accounts", JSON.stringify(this.accounts));
         if (guestWatched.length > 0) localStorage.removeItem("mcu_watched_movies");
         this.signUpForm.reset();
+        this.resetSignUpSteps();
 
         this.applyAuthenticatedSession(
           { name, email, heroAlias, isGoogle: false },
           guestWatched,
-          "⚡ STARK AGENT ACCOUNT REGISTERED & LOGGED IN!"
+          "⚡ EMAIL VERIFIED & STARK ACCOUNT CREATED!"
         );
       });
     }
@@ -1333,9 +1538,11 @@ class MCUApp {
     const hasReRelease = Boolean(movie.reRelease && movie.reRelease.hasReRelease);
     const badgeHtml = movie.id === "avengers-doomsday"
       ? `<div class="now-playing-badge-card">🔥 IN THEATERS</div>`
-      : (hasReRelease
-        ? `<div class="rerelease-badge-card">🎟️ RE-RELEASE</div>`
-        : (isUpcoming ? `<div class="upcoming-badge-card">UPCOMING</div>` : `<div class="watched-badge">✓</div>`));
+      : (movie.id === "avengers-secret-wars"
+        ? `<div class="coming-soon-badge-card">⏳ COMING SOON</div>`
+        : (hasReRelease
+          ? `<div class="rerelease-badge-card">🎟️ RE-RELEASE</div>`
+          : (isUpcoming ? `<div class="upcoming-badge-card">UPCOMING</div>` : `<div class="watched-badge">✓</div>`)));
 
     card.innerHTML = `
       <div class="movie-poster-container">
@@ -1387,9 +1594,9 @@ class MCUApp {
       return;
     }
 
-    // Show Doomsday + latest Phase 6 releases pinned at the top when viewing All Movies without a search filter
+    // Show Doomsday + Secret Wars (Coming Soon) + latest Phase 6 releases pinned at the top
     if (this.activePhase === "all" && !this.searchQuery && this.activeSort !== "latest") {
-      const topIds = ["avengers-doomsday", "vision-quest", "spider-man-brand-new-day"];
+      const topIds = ["avengers-doomsday", "avengers-secret-wars", "vision-quest", "spider-man-brand-new-day"];
       const topMovies = topIds.map((id) => this.movies.find((m) => m.id === id)).filter(Boolean);
       if (topMovies.length > 0) {
         const topSection = document.createElement("section");
@@ -1397,10 +1604,10 @@ class MCUApp {
         topSection.innerHTML = `
           <div class="phase-header-divider top-featured-header">
             <div class="phase-header-title-group">
-              <span class="phase-badge-pill">🔥 LATEST RELEASED</span>
-              <h2 class="phase-section-title">DOOMSDAY &amp; RECENT RELEASES</h2>
+              <span class="phase-badge-pill">🔥 FEATURED &amp; COMING SOON</span>
+              <h2 class="phase-section-title">DOOMSDAY • SECRET WARS (SOON) • LATEST</h2>
             </div>
-            <div class="phase-movie-count">TOP PICKS</div>
+            <div class="phase-movie-count">TOP SPOTLIGHT</div>
           </div>
         `;
         const topGrid = document.createElement("div");
@@ -1536,7 +1743,7 @@ class MCUApp {
     }
     if (this.modalWatchMovieBtn) {
       this.modalWatchMovieBtn.href = movie.moviePageUrl || movie.watchUrl || "https://www.marvel.com/movies";
-      this.modalWatchMovieBtn.innerHTML = `<span class="btn-icon">🍿</span> <span>OFFICIAL PAGE</span>`;
+      this.modalWatchMovieBtn.innerHTML = `<span class="btn-icon">🍿</span> <span>OFFICIAL</span>`;
     }
     if (this.modalTelegramStatus) {
       this.modalTelegramStatus.textContent = "";
@@ -1575,8 +1782,8 @@ class MCUApp {
 
     if (this.modalUpcomingBanner) {
       if (isUpcoming) {
-        this.modalUpcomingBanner.style.display = "inline-block";
-        this.modalUpcomingBanner.textContent = `⚡ UPCOMING MCU MOVIE EVENT • RELEASE: ${movie.releaseDate.toUpperCase()}`;
+        this.modalUpcomingBanner.style.display = "inline-flex";
+        this.modalUpcomingBanner.textContent = `⏳ COMING SOON • ${movie.releaseDate.toUpperCase()}`;
       } else {
         this.modalUpcomingBanner.style.display = "none";
       }
