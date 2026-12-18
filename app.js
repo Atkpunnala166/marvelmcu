@@ -88,7 +88,11 @@ class MCUApp {
     // Media & Platforms References
     this.modalTrailerBtn = document.getElementById("modalTrailerBtn");
     this.modalWatchMovieBtn = document.getElementById("modalWatchMovieBtn");
+    this.modalTelegramBtn = document.getElementById("modalTelegramBtn");
+    this.modalTelegramStatus = document.getElementById("modalTelegramStatus");
     this.modalPlatformsList = document.getElementById("modalPlatformsList");
+    this.doomsdayTelegramBtn = document.getElementById("doomsdayTelegramBtn");
+    this.spotlightTelegramStatus = document.getElementById("spotlightTelegramStatus");
 
     // Celebration References
     this.celebrationModal = document.getElementById("celebrationModal");
@@ -1034,6 +1038,23 @@ class MCUApp {
       });
     }
 
+    if (this.modalTelegramBtn) {
+      this.modalTelegramBtn.addEventListener("click", () => {
+        if (this.activeMovieForModal) {
+          this.handleTelegramAction(this.activeMovieForModal, this.modalTelegramStatus);
+        }
+      });
+    }
+
+    if (this.doomsdayTelegramBtn) {
+      this.doomsdayTelegramBtn.addEventListener("click", () => {
+        const doomsdayMovie = this.movies.find((m) => m.id === "avengers-doomsday");
+        if (doomsdayMovie) {
+          this.handleTelegramAction(doomsdayMovie, this.spotlightTelegramStatus);
+        }
+      });
+    }
+
     if (this.closeCelebrationBtn) {
       this.closeCelebrationBtn.addEventListener("click", () => this.closeCelebration());
     }
@@ -1063,14 +1084,57 @@ class MCUApp {
     }
     this.saveWatchedState();
 
-    const card = document.querySelector(`.movie-card[data-id="${movieId}"]`);
-    if (card) {
+    const cards = document.querySelectorAll(`.movie-card[data-id="${movieId}"]`);
+    cards.forEach((card) => {
       const isWatched = this.watchedMovies.has(movieId);
       card.classList.toggle("watched", isWatched);
       const btn = card.querySelector(".toggle-watched-btn");
       if (btn) {
         btn.textContent = isWatched ? "✓ WATCHED" : "+ MARK WATCHED";
       }
+    });
+  }
+
+  async handleTelegramAction(movie, statusEl) {
+    this.playSound("click");
+    const title = movie && movie.title ? movie.title : "";
+    const cfg = window.MCU_TELEGRAM_CONFIG || {};
+    const groupUrl = String(cfg.groupUrl || "").trim();
+    const botUsername = String(cfg.botUsername || "").trim().replace(/^@/, "");
+
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText && title) {
+        await navigator.clipboard.writeText(title);
+        copied = true;
+      }
+    } catch {
+      // Clipboard may require HTTPS or gesture permission
+    }
+
+    if (botUsername) {
+      const url = `https://t.me/${encodeURIComponent(botUsername)}?text=${encodeURIComponent(title)}`;
+      window.open(url, "_blank", "noopener,noreferrer");
+      if (statusEl) {
+        statusEl.textContent = `✈️ Opening Telegram for "${title}"...`;
+      }
+      return;
+    }
+
+    if (groupUrl) {
+      window.open(groupUrl, "_blank", "noopener,noreferrer");
+      if (statusEl) {
+        statusEl.textContent = copied
+          ? `✈️ "${title}" copied! Opening Telegram group...`
+          : `✈️ Opening Telegram group for "${title}"...`;
+      }
+      return;
+    }
+
+    if (statusEl) {
+      statusEl.textContent = copied
+        ? `✈️ "${title}" copied! Telegram group link integration coming soon.`
+        : `✈️ Telegram option ready for "${title}" — group link setup coming soon.`;
     }
   }
 
@@ -1232,6 +1296,15 @@ class MCUApp {
 
     if (this.activeSort === "chrono") {
       list.sort((a, b) => a.chronoOrder - b.chronoOrder);
+    } else if (this.activeSort === "latest") {
+      // Put released films newest-first (Avengers: Doomsday at #1), then upcoming films
+      list.sort((a, b) => {
+        const aUp = this.isUpcomingMovie(a) ? 1 : 0;
+        const bUp = this.isUpcomingMovie(b) ? 1 : 0;
+        if (aUp !== bUp) return aUp - bUp;
+        if (aUp === 0) return b.releaseOrder - a.releaseOrder;
+        return a.releaseOrder - b.releaseOrder;
+      });
     } else {
       list.sort((a, b) => a.releaseOrder - b.releaseOrder);
     }
@@ -1241,6 +1314,60 @@ class MCUApp {
 
   isUpcomingMovie(movie) {
     return Boolean(movie.rating && movie.rating.toLowerCase().includes("upcoming"));
+  }
+
+  createMovieCard(movie) {
+    const isWatched = this.watchedMovies.has(movie.id);
+    const isUpcoming = this.isUpcomingMovie(movie);
+    const fallbackVector = PosterGenerator.createPosterDataURL(movie);
+    const primaryPoster = movie.posterUrl || fallbackVector;
+    const backupPoster = movie.posterUrlBackup || fallbackVector;
+    const orderLabel = this.activeSort === "chrono" ? `CHRONO #${movie.chronoOrder}` : `#${movie.releaseOrder}`;
+
+    const fullPosterIds = ["ghost-rider-mcu", "black-panther-wakanda-reborn", "vision-quest"];
+    const isMutantConcept = (movie.phase === "Phase 7" || movie.phase === "Phase 8" || movie.phase === "Phase 9") && !fullPosterIds.includes(movie.id);
+    const card = document.createElement("div");
+    card.className = `movie-card ${isWatched ? "watched" : ""} ${isUpcoming ? "is-upcoming" : ""} ${isMutantConcept ? "is-mutant-concept" : ""}`;
+    card.dataset.id = movie.id;
+
+    const hasReRelease = Boolean(movie.reRelease && movie.reRelease.hasReRelease);
+    const badgeHtml = movie.id === "avengers-doomsday"
+      ? `<div class="now-playing-badge-card">🔥 IN THEATERS</div>`
+      : (hasReRelease
+        ? `<div class="rerelease-badge-card">🎟️ RE-RELEASE</div>`
+        : (isUpcoming ? `<div class="upcoming-badge-card">UPCOMING</div>` : `<div class="watched-badge">✓</div>`));
+
+    card.innerHTML = `
+      <div class="movie-poster-container">
+        <img src="${primaryPoster}" alt="${movie.title}" class="movie-poster-img" loading="lazy" referrerpolicy="no-referrer" data-backup="${backupPoster}" data-vector="${fallbackVector}" onerror="if(!this.dataset.triedBackup){this.dataset.triedBackup='true'; this.src=this.dataset.backup;}else{this.onerror=null; this.src=this.dataset.vector;}">
+        <div class="order-number-badge">${orderLabel}</div>
+        ${badgeHtml}
+      </div>
+      <div class="movie-card-content">
+        <div>
+          <h3 class="movie-card-title">${movie.title}</h3>
+          <div class="movie-meta-row">
+            <span class="movie-date-tag ${isUpcoming ? 'highlight-upcoming-date' : ''}">${movie.releaseDate}</span>
+            <span class="movie-rating-tag">${isUpcoming ? 'UPCOMING' : '★ ' + movie.rating.split('/')[0]}</span>
+          </div>
+        </div>
+        <div class="card-action-bar">
+          <button class="toggle-watched-btn">${isWatched ? "✓ WATCHED" : "+ MARK WATCHED"}</button>
+          <span class="details-link">DETAILS &rarr;</span>
+        </div>
+      </div>
+    `;
+
+    card.addEventListener("click", (e) => {
+      if (e.target.classList.contains("toggle-watched-btn")) {
+        e.stopPropagation();
+        this.toggleWatched(movie.id);
+      } else {
+        this.openModal(movie);
+      }
+    });
+
+    return card;
   }
 
   render() {
@@ -1253,26 +1380,71 @@ class MCUApp {
       this.gridContainer.innerHTML = `
         <div class="no-results-box">
           <div class="no-results-icon">⚡</div>
-          <h3 style="font-family: var(--font-heading); color: var(--stark-cyan); margin-bottom: 0.5rem;">NO MCU MOVIES FOUND</h3>
+          <h3 style="font-family: var(--font-heading); color: var(--sky-cyan); margin-bottom: 0.5rem;">NO MCU MOVIES FOUND</h3>
           <p style="color: var(--text-muted); font-size: 0.9rem;">No films matched your search query "${this.searchQuery}". Try searching for another hero or phase.</p>
         </div>
       `;
       return;
     }
 
+    // Show Doomsday + latest Phase 6 releases pinned at the top when viewing All Movies without a search filter
+    if (this.activePhase === "all" && !this.searchQuery && this.activeSort !== "latest") {
+      const topIds = ["avengers-doomsday", "vision-quest", "spider-man-brand-new-day"];
+      const topMovies = topIds.map((id) => this.movies.find((m) => m.id === id)).filter(Boolean);
+      if (topMovies.length > 0) {
+        const topSection = document.createElement("section");
+        topSection.className = "phase-group-section top-latest-section";
+        topSection.innerHTML = `
+          <div class="phase-header-divider top-featured-header">
+            <div class="phase-header-title-group">
+              <span class="phase-badge-pill">🔥 LATEST RELEASED</span>
+              <h2 class="phase-section-title">DOOMSDAY &amp; RECENT RELEASES</h2>
+            </div>
+            <div class="phase-movie-count">TOP PICKS</div>
+          </div>
+        `;
+        const topGrid = document.createElement("div");
+        topGrid.className = "movies-grid";
+        topMovies.forEach((m) => topGrid.appendChild(this.createMovieCard(m)));
+        topSection.appendChild(topGrid);
+        this.gridContainer.appendChild(topSection);
+      }
+    }
+
+    // If Latest First sort is active, show a clean flat newest-first grid so Doomsday is #1 at the top
+    if (this.activeSort === "latest") {
+      const latestSection = document.createElement("section");
+      latestSection.className = "phase-group-section";
+      latestSection.innerHTML = `
+        <div class="phase-header-divider">
+          <div class="phase-header-title-group">
+            <span class="phase-badge-pill">🕒 NEWEST FIRST</span>
+            <h2 class="phase-section-title">LATEST RELEASES ON TOP</h2>
+          </div>
+          <div class="phase-movie-count">${filteredMovies.length} TITLES</div>
+        </div>
+      `;
+      const gridDiv = document.createElement("div");
+      gridDiv.className = "movies-grid";
+      filteredMovies.forEach((movie) => gridDiv.appendChild(this.createMovieCard(movie)));
+      latestSection.appendChild(gridDiv);
+      this.gridContainer.appendChild(latestSection);
+      return;
+    }
+
     const PHASE_META = {
-      "Phase 1": { badge: "PHASE ONE", subtitle: "2008 – 2012 • THE INFINITY SAGA", icon: "⚡" },
-      "Phase 2": { badge: "PHASE TWO", subtitle: "2013 – 2015 • THE INFINITY SAGA", icon: "🛡️" },
-      "Phase 3": { badge: "PHASE THREE", subtitle: "2016 – 2019 • THE INFINITY SAGA", icon: "🌌" },
-      "Phase 4": { badge: "PHASE FOUR", subtitle: "2021 – 2022 • THE MULTIVERSE SAGA", icon: "🔮" },
-      "Phase 5": { badge: "PHASE FIVE", subtitle: "2023 – 2025 • THE MULTIVERSE SAGA", icon: "🌩️" },
-      "Phase 6": { badge: "PHASE SIX", subtitle: "2025 – 2027 • THE MULTIVERSE SAGA", icon: "💥" },
-      "Phase 7": { badge: "PHASE SEVEN", subtitle: "2028 – 2030 • THE MUTANT SAGA", icon: "🧬", unconfirmed: true },
-      "Phase 8": { badge: "PHASE EIGHT", subtitle: "2031 – 2033 • THE MUTANT SAGA", icon: "💥", unconfirmed: true },
-      "Phase 9": { badge: "PHASE NINE", subtitle: "2034 – 2035+ • THE MUTANT SAGA", icon: "✨", unconfirmed: true }
+      "Phase 1": { badge: "PHASE 1", subtitle: "2008 – 2012 • Infinity Saga", icon: "⚡" },
+      "Phase 2": { badge: "PHASE 2", subtitle: "2013 – 2015 • Infinity Saga", icon: "🛡️" },
+      "Phase 3": { badge: "PHASE 3", subtitle: "2016 – 2019 • Infinity Saga", icon: "🌌" },
+      "Phase 4": { badge: "PHASE 4", subtitle: "2021 – 2022 • Multiverse Saga", icon: "🔮" },
+      "Phase 5": { badge: "PHASE 5", subtitle: "2023 – 2025 • Multiverse Saga", icon: "🌩️" },
+      "Phase 6": { badge: "PHASE 6", subtitle: "2025 – 2027 • Multiverse Saga", icon: "💥" },
+      "Phase 7": { badge: "PHASE 7", subtitle: "2028 – 2030 • Mutant Saga", icon: "🧬", unconfirmed: true },
+      "Phase 8": { badge: "PHASE 8", subtitle: "2031 – 2033 • Mutant Saga", icon: "💥", unconfirmed: true },
+      "Phase 9": { badge: "PHASE 9", subtitle: "2034 – 2035+ • Mutant Saga", icon: "✨", unconfirmed: true }
     };
 
-    // Group movies by Phase in chronological order
+    // Group movies by Phase
     const phaseGroups = {};
     filteredMovies.forEach((movie) => {
       const p = movie.phase || "Phase 1";
@@ -1294,7 +1466,7 @@ class MCUApp {
             <span class="phase-badge-pill">${meta.icon} ${meta.badge}</span>
             <h2 class="phase-section-title">${phaseName.toUpperCase()}</h2>
             <span class="phase-subtitle">${meta.subtitle}</span>
-            ${isUnconfirmed ? `<span class="unconfirmed-warning-badge">⚠️ CONCEPT SLATE • NOT OFFICIALLY CONFIRMED</span>` : ''}
+            ${isUnconfirmed ? `<span class="unconfirmed-warning-badge">CONCEPT SLATE</span>` : ''}
           </div>
           <div class="phase-movie-count">${moviesInPhase.length} ${moviesInPhase.length === 1 ? 'FILM' : 'FILMS'}</div>
         </div>
@@ -1302,59 +1474,7 @@ class MCUApp {
 
       const gridDiv = document.createElement("div");
       gridDiv.className = "movies-grid";
-
-      moviesInPhase.forEach((movie) => {
-        const isWatched = this.watchedMovies.has(movie.id);
-        const isUpcoming = this.isUpcomingMovie(movie);
-        const fallbackVector = PosterGenerator.createPosterDataURL(movie);
-        const primaryPoster = movie.posterUrl || fallbackVector;
-        const backupPoster = movie.posterUrlBackup || fallbackVector;
-        const orderLabel = this.activeSort === "chrono" ? `CHRONO #${movie.chronoOrder}` : `RELEASE #${movie.releaseOrder}`;
-
-        const fullPosterIds = ["ghost-rider-mcu", "black-panther-wakanda-reborn", "vision-quest"];
-        const isMutantConcept = (movie.phase === "Phase 7" || movie.phase === "Phase 8" || movie.phase === "Phase 9") && !fullPosterIds.includes(movie.id);
-        const card = document.createElement("div");
-        card.className = `movie-card ${isWatched ? "watched" : ""} ${isUpcoming ? "is-upcoming" : ""} ${isMutantConcept ? "is-mutant-concept" : ""}`;
-        card.dataset.id = movie.id;
-
-        const hasReRelease = Boolean(movie.reRelease && movie.reRelease.hasReRelease);
-
-        card.innerHTML = `
-          <div class="movie-poster-container">
-            <img src="${primaryPoster}" alt="${movie.title}" class="movie-poster-img" loading="lazy" referrerpolicy="no-referrer" data-backup="${backupPoster}" data-vector="${fallbackVector}" onerror="if(!this.dataset.triedBackup){this.dataset.triedBackup='true'; this.src=this.dataset.backup;}else{this.onerror=null; this.src=this.dataset.vector;}">
-            <div class="order-number-badge">${orderLabel}</div>
-            ${hasReRelease ? `<div class="rerelease-badge-card">🎟️ RE-RELEASE</div>` : (isUpcoming ? `<div class="upcoming-badge-card">⚡ UPCOMING</div>` : `<div class="watched-badge">✓</div>`)}
-          </div>
-          <div class="movie-card-content">
-            <div>
-              <h3 class="movie-card-title">${movie.title}</h3>
-              <div class="movie-meta-row">
-                <span class="movie-phase-tag">${movie.phase}</span>
-                <span class="movie-date-tag ${isUpcoming ? 'highlight-upcoming-date' : ''}">📅 ${movie.releaseDate} ${isUpcoming ? '🔥' : ''}</span>
-                <span class="movie-rating-tag">${isUpcoming ? '⚡ UPCOMING' : '★ ' + movie.rating.split('/')[0]}</span>
-              </div>
-              <div class="hero-tags-list">
-                ${movie.heroes.slice(0, 3).map((h) => `<span class="hero-tag">${h}</span>`).join("")}
-              </div>
-            </div>
-            <div class="card-action-bar">
-              <button class="toggle-watched-btn">${isWatched ? "✓ WATCHED" : "+ MARK WATCHED"}</button>
-              <span class="details-link">DETAILS &rarr;</span>
-            </div>
-          </div>
-        `;
-
-        card.addEventListener("click", (e) => {
-          if (e.target.classList.contains("toggle-watched-btn")) {
-            e.stopPropagation();
-            this.toggleWatched(movie.id);
-          } else {
-            this.openModal(movie);
-          }
-        });
-
-        gridDiv.appendChild(card);
-      });
+      moviesInPhase.forEach((movie) => gridDiv.appendChild(this.createMovieCard(movie)));
 
       groupSection.appendChild(gridDiv);
       this.gridContainer.appendChild(groupSection);
@@ -1416,7 +1536,10 @@ class MCUApp {
     }
     if (this.modalWatchMovieBtn) {
       this.modalWatchMovieBtn.href = movie.moviePageUrl || movie.watchUrl || "https://www.marvel.com/movies";
-      this.modalWatchMovieBtn.innerHTML = `<span class="btn-icon">🍿</span> <span>OFFICIAL MOVIE PAGE</span>`;
+      this.modalWatchMovieBtn.innerHTML = `<span class="btn-icon">🍿</span> <span>OFFICIAL PAGE</span>`;
+    }
+    if (this.modalTelegramStatus) {
+      this.modalTelegramStatus.textContent = "";
     }
 
     if (this.modalPlatformsList) {

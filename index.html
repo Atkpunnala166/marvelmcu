@@ -8,7 +8,7 @@
   <meta name="description" content="Explore the complete Marvel Cinematic Universe (MCU) movie timeline in release and chronological order across Phase 1 to Phase 6 with full movie details, heroes, infinity stone lore, and watch tracker.">
   
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=28.0">
+  <link rel="stylesheet" href="styles.css?v=29.0">
   <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
@@ -16,24 +16,24 @@
 
   <div class="app-container">
     
-    <!-- STARK TECH HUD HEADER -->
+    <!-- MINIMALIST STARK HUD HEADER -->
     <header class="stark-header">
       <div class="hud-top-bar">
         <div class="hud-status-badge">
           <span class="pulse-dot"></span>
-          <span>STARK HUD v5.0 • SYSTEM ACTIVE</span>
+          <span>MCU ORDER VAULT</span>
         </div>
         
-        <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+        <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
           <!-- User Profile Badge (Visible when logged in) -->
           <div id="userProfileBadge" class="user-profile-badge" style="display: none;">
             <span id="userAvatarEmoji">👤</span>
-            <span id="userDisplayName" style="font-weight: bold; color: var(--stark-cyan);">AGENT</span>
+            <span id="userDisplayName" style="font-weight: 700; color: var(--sky-cyan);">AGENT</span>
             <button id="signOutBtn" class="sign-out-btn" title="Sign Out">LOGOUT</button>
           </div>
 
           <!-- Auth Button (Visible when logged out) -->
-          <button id="openAuthModalBtn" class="auth-btn-header">🔑 SIGN IN / SIGN UP</button>
+          <button id="openAuthModalBtn" class="auth-btn-header">SIGN IN</button>
 
           <!-- Sound Toggle -->
           <button id="soundToggleBtn" class="sound-toggle-btn">🔊 SOUND: ON</button>
@@ -43,29 +43,32 @@
       <div class="hero-title-container">
         <div class="marvel-badge">MARVEL STUDIOS</div>
         <h1 class="main-title">CINEMATIC UNIVERSE</h1>
-        <p class="subtitle">Complete MCU Movie Timeline • Phase 1 through Phase 6</p>
+        <p class="subtitle">Minimal Timeline &amp; Watch Tracker • Phases 1–9</p>
         
-        <!-- Infinity Stones Interactive Glow Row -->
+        <!-- Subtle Infinity Accent Dots -->
         <div class="infinity-stones-bar">
-          <div class="stone stone-space" data-stone="Space Stone (Tesseract)"></div>
-          <div class="stone stone-mind" data-stone="Mind Stone (Scepter/Vision)"></div>
-          <div class="stone stone-reality" data-stone="Reality Stone (Aether)"></div>
-          <div class="stone stone-power" data-stone="Power Stone (Orb)"></div>
-          <div class="stone stone-time" data-stone="Time Stone (Eye of Agamotto)"></div>
-          <div class="stone stone-soul" data-stone="Soul Stone (Vormir)"></div>
+          <div class="stone stone-space" data-stone="Space Stone"></div>
+          <div class="stone stone-mind" data-stone="Mind Stone"></div>
+          <div class="stone stone-reality" data-stone="Reality Stone"></div>
+          <div class="stone stone-power" data-stone="Power Stone"></div>
+          <div class="stone stone-time" data-stone="Time Stone"></div>
+          <div class="stone stone-soul" data-stone="Soul Stone"></div>
         </div>
       </div>
     </header>
 
-    <!-- AVENGERS: DOOMSDAY NOW IN THEATERS HERO BANNER -->
-    <section class="doomsday-countdown-banner">
-      <div class="doomsday-glow-overlay"></div>
-      <div class="doomsday-banner-content">
-        <div class="doomsday-title-group">
-          <span class="doomsday-live-pill" style="color: #06d6a0; background: rgba(6, 214, 160, 0.16); border-color: #06d6a0; box-shadow: 0 0 12px rgba(6, 214, 160, 0.45);">🎬 NOW IN THEATERS</span>
-          <h2 class="doomsday-banner-heading">AVENGERS: DOOMSDAY</h2>
-          <p class="doomsday-banner-sub">VICTOR VON DOOM HAS ARRIVED • WORLD PREMIERE DEC 14 • IN THEATERS DEC 17–18, 2026</p>
+    <!-- FEATURED TOP RELEASE: AVENGERS: DOOMSDAY -->
+    <section class="doomsday-spotlight-card" id="doomsdaySpotlight">
+      <div class="spotlight-art">
+        <img src="./posters/avengers-doomsday-banner.jpg" alt="Avengers: Doomsday" class="spotlight-banner-img">
+      </div>
+      <div class="spotlight-body">
+        <div class="spotlight-top-meta">
+          <span class="doomsday-live-pill">🎬 NOW IN THEATERS • DEC 18, 2026</span>
+          <span class="spotlight-sub-tag">PHASE 6 • MULTIVERSE SAGA</span>
         </div>
+        <h2 class="doomsday-banner-heading">AVENGERS: DOOMSDAY</h2>
+        <p class="doomsday-banner-sub">Robert Downey Jr. as Doctor Doom • Directed by Anthony &amp; Joe Russo • Avengers, Fantastic Four &amp; X-Men collide.</p>
 
         <div class="doomsday-clock-container">
           <div class="clock-unit">
@@ -74,13 +77,13 @@
           </div>
           <span class="clock-colon">•</span>
           <div class="clock-unit">
-            <span class="clock-num">7.1</span>
+            <span class="clock-num">7.0</span>
             <span class="clock-label">IMDb</span>
           </div>
           <span class="clock-colon">•</span>
           <div class="clock-unit">
-            <span class="clock-num">50%</span>
-            <span class="clock-label">TOMATOMETER</span>
+            <span class="clock-num">49% / 85%</span>
+            <span class="clock-label">RT CRITIC / FAN</span>
           </div>
           <span class="clock-colon">•</span>
           <div class="clock-unit">
@@ -90,58 +93,31 @@
         </div>
 
         <div class="doomsday-actions">
-          <a href="https://youtu.be/irVNGjRFZGk?si=_wYgvJ1YVT-DwyKP" target="_blank" rel="noopener noreferrer" class="doomsday-trailer-btn">▶ TRAILER</a>
           <button id="doomsdayDetailsBtn" class="doomsday-details-btn">DETAILS &rarr;</button>
+          <a href="https://youtu.be/irVNGjRFZGk?si=_wYgvJ1YVT-DwyKP" target="_blank" rel="noopener noreferrer" class="doomsday-trailer-btn">▶ TRAILER</a>
+          <button id="doomsdayTelegramBtn" type="button" class="telegram-action-btn">✈️ TELEGRAM</button>
         </div>
+        <div id="spotlightTelegramStatus" class="telegram-inline-status"></div>
       </div>
     </section>
 
-    <!-- PHASE 6 SLATE SECTION -->
-    <section class="phase6-slate-banner">
-      <div class="phase6-slate-header">
-        <span class="phase6-badge">⚡ MCU PHASE 6 OFFICIAL SLATE</span>
-        <h3 class="phase6-heading">2025 – 2027 RELEASE SCHEDULE</h3>
-      </div>
-      <div class="phase6-slate-grid">
-        <div class="phase6-card" data-movie-id="spider-man-brand-new-day">
-          <div class="phase6-date-badge" style="background: linear-gradient(135deg, rgba(6, 214, 160, 0.3), rgba(72, 149, 239, 0.3)); border-color: var(--emerald-green);">🎬 RELEASED • JULY 31, 2026</div>
-          <div class="phase6-card-title">Spider-Man: Brand New Day</div>
-          <div class="phase6-card-sub">Tom Holland • $2.54B Box Office • 91% RT</div>
-          <div class="phase6-view-btn">VIEW DETAILS &rarr;</div>
-        </div>
-        <div class="phase6-card featured" data-movie-id="avengers-doomsday">
-          <div class="phase6-date-badge" style="background: linear-gradient(135deg, rgba(6, 214, 160, 0.35), rgba(255, 190, 11, 0.3)); border-color: var(--emerald-green);">🎬 NOW IN THEATERS • DEC 17–18, 2026</div>
-          <div class="phase6-card-title">Avengers: Doomsday</div>
-          <div class="phase6-card-sub">Robert Downey Jr. (Dr. Doom) • Russo Brothers • 2h 31m</div>
-          <div class="phase6-view-btn">VIEW DETAILS &rarr;</div>
-        </div>
-        <div class="phase6-card" data-movie-id="avengers-secret-wars">
-          <div class="phase6-date-badge">📅 DECEMBER 17, 2027</div>
-          <div class="phase6-card-title">Avengers: Secret Wars</div>
-          <div class="phase6-card-sub">Multiverse Grand Finale • Russo Brothers</div>
-          <div class="phase6-view-btn">VIEW DETAILS &rarr;</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- WATCH TRACKER DASHBOARD -->
+    <!-- MINIMAL WATCH TRACKER BAR -->
     <section class="tracker-dashboard">
       <div class="tracker-info">
         <div class="tracker-label-row">
-          <span>PROGRESS TRACKER</span>
+          <span>WATCH PROGRESS</span>
           <span id="progressPercent" class="tracker-count">0%</span>
         </div>
         <div class="progress-bar-outer">
           <div id="progressBarInner" class="progress-bar-inner"></div>
         </div>
-        <div class="tracker-label-row" style="margin-top: 4px;">
+        <div class="tracker-label-row" style="margin-top: 6px;">
           <span id="watchedCounter">0 / 67 MOVIES WATCHED</span>
-          <span id="storageAccountLabel" style="font-size: 0.75rem; opacity: 0.7;">Auto-saved to local storage</span>
+          <span id="storageAccountLabel" style="font-size: 0.72rem; opacity: 0.72;">Auto-saved locally</span>
         </div>
       </div>
-      <div style="display: flex; gap: 0.8rem; flex-wrap: wrap;">
-        <button id="headerPartyPopperBtn" class="header-celebrate-btn">🎉 BLAST POPPERS!</button>
-        <button id="resetTrackerBtn" class="reset-tracker-btn">↺ RESET PROGRESS</button>
+      <div class="tracker-actions-minimal">
+        <button id="resetTrackerBtn" class="reset-tracker-btn">↺ RESET</button>
       </div>
     </section>
 
@@ -150,11 +126,12 @@
       <div class="search-sort-bar">
         <div class="search-box-wrapper">
           <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" class="search-input" placeholder="Search by title, hero (e.g. Iron Man, Spider-Man), director...">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search movie title, hero, director (open any movie for Telegram &amp; details)...">
         </div>
         <div class="sort-toggle-group">
-          <button class="sort-btn active" data-sort="release">RELEASE ORDER</button>
-          <button class="sort-btn" data-sort="chrono">CHRONOLOGICAL STORY ORDER</button>
+          <button class="sort-btn active" data-sort="release">RELEASE</button>
+          <button class="sort-btn" data-sort="chrono">CHRONO</button>
+          <button class="sort-btn" data-sort="latest">LATEST</button>
         </div>
       </div>
 
@@ -365,9 +342,9 @@
           </div>
         </div>
 
-        <!-- STREAMING & TRAILER MEDIA PANEL -->
+        <!-- STREAMING, TRAILER & TELEGRAM PANEL -->
         <div class="modal-media-section">
-          <div class="detail-item-title">🎬 OFFICIAL TRAILERS &amp; MOVIE LINKS</div>
+          <div class="detail-item-title">🎬 LINKS, TRAILERS &amp; TELEGRAM</div>
           <div class="media-actions-row">
             <a id="modalTrailerBtn" href="#" target="_blank" rel="noopener noreferrer" class="modal-media-btn trailer-btn">
               <span class="btn-icon">▶</span>
@@ -375,9 +352,14 @@
             </a>
             <a id="modalWatchMovieBtn" href="#" target="_blank" rel="noopener noreferrer" class="modal-media-btn stream-btn">
               <span class="btn-icon">🍿</span>
-              <span>OFFICIAL MOVIE PAGE</span>
+              <span>OFFICIAL PAGE</span>
             </a>
+            <button id="modalTelegramBtn" type="button" class="modal-media-btn telegram-btn">
+              <span class="btn-icon">✈️</span>
+              <span>TELEGRAM</span>
+            </button>
           </div>
+          <div id="modalTelegramStatus" class="telegram-inline-status"></div>
           <div class="stream-platforms-wrapper">
             <div id="modalPlatformsList" class="platforms-badges-row">
               <!-- Dynamically populated inline -->
@@ -445,10 +427,11 @@
   <!-- CONFETTI PARTY POPPER CANVAS OVERLAY -->
   <canvas id="celebrationCanvas" class="celebration-canvas"></canvas>
 
-  <!-- JavaScript Modules with Cache Busting v28.0 -->
-  <script src="google-config.js?v=26.1"></script>
-  <script src="data.js?v=28.0"></script>
-  <script src="posters.js?v=26.1"></script>
-  <script src="app.js?v=28.0"></script>
+  <!-- JavaScript Modules with Cache Busting v29.0 -->
+  <script src="google-config.js?v=29.0"></script>
+  <script src="telegram-config.js?v=29.0"></script>
+  <script src="data.js?v=29.0"></script>
+  <script src="posters.js?v=29.0"></script>
+  <script src="app.js?v=29.0"></script>
 </body>
 </html>
