@@ -10,8 +10,8 @@
 // 4. Account -> General -> copy "Public Key"
 // 5. Paste the three values below:
 window.MCU_EMAIL_CONFIG = {
-  emailjsPublicKey: "",
-  emailjsServiceId: "",
-  emailjsTemplateId: "",
+  emailjsPublicKey: "_5-ewAJqs59tqW6ww",
+  emailjsServiceId: "service_i6plehp",
+  emailjsTemplateId: "template_ancsjt8",
   otpExpiryMinutes: 10
 };

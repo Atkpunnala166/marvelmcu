@@ -537,11 +537,18 @@ class MCUApp {
       const otpHash = await this.hashPassword(`${otp}:${email}`);
 
       if (publicKey && serviceId && templateId && window.emailjs) {
+        const expiryText = new Date(Date.now() + expiryMins * 60 * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
         window.emailjs.init({ publicKey });
         await window.emailjs.send(serviceId, templateId, {
           to_email: email,
+          email,
+          user_email: email,
           to_name: name,
+          name,
           otp_code: otp,
+          otp,
+          passcode: otp,
+          time: expiryText,
           expiry_minutes: String(expiryMins),
           app_name: "MCU Order Vault"
         });
