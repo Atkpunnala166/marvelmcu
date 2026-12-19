@@ -62,7 +62,11 @@
    RESET & BASE
    ═══════════════════════════════════════════ */
 * { margin: 0; padding: 0; box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
+}
 
 body {
   background-color: #07060d;
@@ -70,6 +74,7 @@ body {
   font-family: var(--font-body);
   min-height: 100vh;
   overflow-x: hidden;
+  max-width: 100%;
   background-image:
     radial-gradient(ellipse 80% 45% at 50% -10%, rgba(123, 47, 247, 0.22) 0%, transparent 60%),
     radial-gradient(ellipse 50% 35% at 90% 85%, rgba(76, 201, 240, 0.10) 0%, transparent 55%),
@@ -4298,6 +4303,309 @@ body::before {
 .otp-link-btn:hover {
   border-color: var(--sky-cyan);
   color: var(--sky-cyan);
+}
+
+/* ═══════════════════════════════════════════
+   FINAL AUTHORITATIVE MOBILE SCALE-DOWN (<=768px & <=420px)
+   Placed last so desktop overrides above never make mobile look huge.
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .app-container {
+    width: 100%;
+    max-width: 100%;
+    padding: 0.65rem 0.65rem 2.75rem;
+    overflow-x: hidden;
+  }
+
+  /* Compact header */
+  .stark-header {
+    margin-bottom: 1rem;
+    padding-bottom: 0.85rem;
+  }
+
+  .hud-top-bar {
+    gap: 0.45rem;
+    margin-bottom: 0.55rem;
+  }
+
+  .hud-status-badge {
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+    padding: 5px 10px;
+  }
+
+  .auth-btn-header,
+  .sound-toggle-btn {
+    font-size: 0.62rem;
+    padding: 6px 10px;
+    min-height: 32px;
+    letter-spacing: 0.7px;
+  }
+
+  .hero-title-container {
+    padding: 0.4rem 0 0.1rem;
+  }
+
+  .marvel-badge {
+    font-size: 0.72rem;
+    padding: 2px 10px;
+    letter-spacing: 2px;
+    margin-bottom: 0.35rem;
+  }
+
+  .main-title {
+    font-size: clamp(1.35rem, 6.6vw, 1.85rem);
+    letter-spacing: 1.5px;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: 0.66rem;
+    letter-spacing: 0.8px;
+    line-height: 1.35;
+    margin-top: 0.25rem;
+  }
+
+  .infinity-stones-bar {
+    gap: 0.65rem;
+    margin: 0.65rem 0 0.1rem;
+  }
+
+  .stone {
+    width: 9px;
+    height: 9px;
+  }
+
+  /* Compact spotlight & Secret Wars strip */
+  .doomsday-spotlight-card {
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+  }
+
+  .spotlight-art {
+    min-height: 145px;
+    max-height: 175px;
+  }
+
+  .spotlight-body {
+    padding: 0.75rem;
+    gap: 0.45rem;
+  }
+
+  .doomsday-spotlight-card .doomsday-banner-heading {
+    font-size: 1.12rem;
+    letter-spacing: 0.8px;
+  }
+
+  .doomsday-spotlight-card .doomsday-banner-sub {
+    font-size: 0.7rem;
+    line-height: 1.35;
+  }
+
+  .doomsday-spotlight-card .doomsday-actions {
+    gap: 0.4rem;
+  }
+
+  .doomsday-spotlight-card .doomsday-details-btn,
+  .doomsday-spotlight-card .doomsday-trailer-btn,
+  .doomsday-spotlight-card .telegram-action-btn {
+    padding: 7px 8px;
+    font-size: 0.64rem;
+    min-height: 34px;
+  }
+
+  .secret-wars-coming-strip {
+    padding: 0.65rem 0.8rem;
+    border-radius: 12px;
+    margin-bottom: 0.9rem;
+    gap: 0.5rem;
+  }
+
+  .sw-strip-left {
+    gap: 0.45rem;
+  }
+
+  .sw-coming-pill {
+    font-size: 0.58rem;
+    padding: 3px 8px;
+  }
+
+  .sw-strip-text strong {
+    font-size: 0.86rem;
+  }
+
+  .sw-strip-text span {
+    font-size: 0.68rem;
+    line-height: 1.35;
+  }
+
+  .sw-strip-btn {
+    padding: 7px 12px;
+    font-size: 0.64rem;
+  }
+
+  /* Compact tracker & controls */
+  .tracker-dashboard {
+    padding: 0.75rem 0.85rem;
+    margin-bottom: 0.9rem;
+    border-radius: 12px;
+  }
+
+  .controls-section {
+    padding: 0.75rem 0.85rem;
+    margin-bottom: 1rem;
+    border-radius: 12px;
+    gap: 0.6rem;
+  }
+
+  .search-input {
+    font-size: 0.82rem;
+    padding: 9px 12px 9px 36px;
+    min-height: 38px;
+  }
+
+  .phase-filter-bar {
+    gap: 0.35rem;
+  }
+
+  .filter-pill {
+    font-size: 0.62rem;
+    padding: 5px 10px;
+    min-height: 30px;
+  }
+
+  .sort-btn {
+    font-size: 0.6rem;
+    padding: 6px 4px;
+    min-height: 32px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Compact phase headers */
+  .phase-group-section {
+    margin-bottom: 1.4rem;
+  }
+
+  .phase-header-divider {
+    padding: 0.55rem 0.75rem;
+    margin-bottom: 0.75rem;
+    border-radius: 10px;
+    gap: 0.35rem;
+  }
+
+  .phase-badge-pill {
+    font-size: 0.56rem;
+    padding: 2px 7px;
+  }
+
+  .phase-section-title {
+    font-size: 0.88rem;
+    letter-spacing: 0.6px;
+    line-height: 1.2;
+  }
+
+  .phase-movie-count {
+    font-size: 0.58rem;
+    padding: 2px 8px;
+  }
+
+  /* Compact 2-column movie cards grid */
+  .movies-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.55rem;
+  }
+
+  .movie-card {
+    border-radius: 10px;
+  }
+
+  .movie-card-content {
+    padding: 0.55rem 0.6rem 0.6rem;
+  }
+
+  .movie-card-title {
+    font-size: 0.76rem;
+    line-height: 1.22;
+    margin-bottom: 0.25rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .movie-meta-row {
+    gap: 0.25rem;
+    margin-bottom: 0.15rem;
+    flex-wrap: wrap;
+  }
+
+  .movie-date-tag,
+  .movie-rating-tag {
+    font-size: 0.58rem;
+  }
+
+  .order-number-badge {
+    top: 6px;
+    left: 6px;
+    font-size: 0.54rem;
+    padding: 2px 6px;
+  }
+
+  .watched-badge {
+    top: 6px;
+    right: 6px;
+    width: 22px;
+    height: 22px;
+    font-size: 0.72rem;
+  }
+
+  .card-action-bar {
+    margin-top: 0.4rem;
+    padding-top: 0.4rem;
+    gap: 0.3rem;
+  }
+
+  .toggle-watched-btn {
+    font-size: 0.56rem;
+    padding: 5px 6px;
+    min-height: 28px;
+    letter-spacing: 0.3px;
+  }
+
+  .details-link {
+    display: none;
+  }
+
+  /* Compact footer */
+  .stark-footer {
+    margin-top: 1.5rem;
+    padding: 1rem 0.5rem;
+    font-size: 0.68rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-container {
+    padding: 0.5rem 0.5rem 2.25rem;
+  }
+
+  .main-title {
+    font-size: clamp(1.22rem, 6.4vw, 1.55rem);
+    letter-spacing: 1px;
+  }
+
+  .movies-grid {
+    gap: 0.45rem;
+  }
+
+  .movie-card-title {
+    font-size: 0.72rem;
+  }
+
+  .toggle-watched-btn {
+    font-size: 0.52rem;
+    padding: 4px 5px;
+  }
 }
 
 

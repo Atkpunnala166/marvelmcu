@@ -1601,8 +1601,8 @@ class MCUApp {
       return;
     }
 
-    // Show Doomsday + Secret Wars (Coming Soon) + latest Phase 6 releases pinned at the top
-    if (this.activePhase === "all" && !this.searchQuery && this.activeSort !== "latest") {
+    // Show Doomsday + Secret Wars (Coming Soon) + latest Phase 6 releases pinned at the top (only in default Release view)
+    if (this.activePhase === "all" && !this.searchQuery && this.activeSort === "release") {
       const topIds = ["avengers-doomsday", "avengers-secret-wars", "vision-quest", "spider-man-brand-new-day"];
       const topMovies = topIds.map((id) => this.movies.find((m) => m.id === id)).filter(Boolean);
       if (topMovies.length > 0) {
@@ -1623,6 +1623,27 @@ class MCUApp {
         topSection.appendChild(topGrid);
         this.gridContainer.appendChild(topSection);
       }
+    }
+
+    // If Chronological sort is active, show a pure flat story-order grid (#1 -> #67) with no phase grouping or spotlight
+    if (this.activeSort === "chrono") {
+      const chronoSection = document.createElement("section");
+      chronoSection.className = "phase-group-section";
+      chronoSection.innerHTML = `
+        <div class="phase-header-divider">
+          <div class="phase-header-title-group">
+            <span class="phase-badge-pill">🕰️ CHRONOLOGICAL ORDER</span>
+            <h2 class="phase-section-title">STORY TIMELINE ORDER</h2>
+          </div>
+          <div class="phase-movie-count">${filteredMovies.length} TITLES</div>
+        </div>
+      `;
+      const gridDiv = document.createElement("div");
+      gridDiv.className = "movies-grid";
+      filteredMovies.forEach((movie) => gridDiv.appendChild(this.createMovieCard(movie)));
+      chronoSection.appendChild(gridDiv);
+      this.gridContainer.appendChild(chronoSection);
+      return;
     }
 
     // If Latest First sort is active, show a clean flat newest-first grid so Doomsday is #1 at the top
