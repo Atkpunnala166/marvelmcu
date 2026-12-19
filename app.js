@@ -1551,6 +1551,11 @@ class MCUApp {
           ? `<div class="rerelease-badge-card">🎟️ RE-RELEASE</div>`
           : (isUpcoming ? `<div class="upcoming-badge-card">UPCOMING</div>` : `<div class="watched-badge">✓</div>`)));
 
+    const sagaShort = (movie.saga || "").replace(/^The\s+/i, "").replace(/\s+Saga$/i, "").toUpperCase();
+    const sagaTagHtml = this.activeSort === "chrono" && sagaShort
+      ? `<span class="card-saga-tag saga-${sagaShort.toLowerCase()}">${sagaShort} SAGA</span>`
+      : "";
+
     card.innerHTML = `
       <div class="movie-poster-container">
         <img src="${primaryPoster}" alt="${movie.title}" class="movie-poster-img" loading="lazy" referrerpolicy="no-referrer" data-backup="${backupPoster}" data-vector="${fallbackVector}" onerror="if(!this.dataset.triedBackup){this.dataset.triedBackup='true'; this.src=this.dataset.backup;}else{this.onerror=null; this.src=this.dataset.vector;}">
@@ -1559,6 +1564,7 @@ class MCUApp {
       </div>
       <div class="movie-card-content">
         <div>
+          ${sagaTagHtml}
           <h3 class="movie-card-title">${movie.title}</h3>
           <div class="movie-meta-row">
             <span class="movie-date-tag ${isUpcoming ? 'highlight-upcoming-date' : ''}">${movie.releaseDate}</span>
@@ -1625,24 +1631,76 @@ class MCUApp {
       }
     }
 
-    // If Chronological sort is active, show a pure flat story-order grid (#1 -> #67) with no phase grouping or spotlight
+    // If Chronological sort is active, group strictly by Saga and separate Released vs Upcoming so users never confuse them
     if (this.activeSort === "chrono") {
-      const chronoSection = document.createElement("section");
-      chronoSection.className = "phase-group-section";
-      chronoSection.innerHTML = `
-        <div class="phase-header-divider">
-          <div class="phase-header-title-group">
-            <span class="phase-badge-pill">🕰️ CHRONOLOGICAL ORDER</span>
-            <h2 class="phase-section-title">STORY TIMELINE ORDER</h2>
+      const SAGA_ORDER = ["The Infinity Saga", "The Multiverse Saga", "The Mutant Saga"];
+      const SAGA_META = {
+        "The Infinity Saga": { icon: "💎", badge: "INFINITY SAGA", cls: "saga-header-infinity", desc: "Released Chronological Order" },
+        "The Multiverse Saga": { icon: "🌌", badge: "MULTIVERSE SAGA", cls: "saga-header-multiverse", desc: "Released Chronological Order" },
+        "The Mutant Saga": { icon: "🧬", badge: "MUTANT SAGA", cls: "saga-header-mutant", desc: "Concept / Future Chronological Order" }
+      };
+
+      const released = filteredMovies.filter((m) => !this.isUpcomingMovie(m));
+      const upcoming = filteredMovies.filter((m) => this.isUpcomingMovie(m));
+
+      // Released movies grouped by Saga in pure chronological order
+      SAGA_ORDER.forEach((sagaName) => {
+        const group = released.filter((m) => m.saga === sagaName).sort((a, b) => a.chronoOrder - b.chronoOrder);
+        if (group.length === 0) return;
+        const meta = SAGA_META[sagaName] || { icon: "🎬", badge: sagaName.toUpperCase(), cls: "", desc: "Released" };
+        const section = document.createElement("section");
+        section.className = "phase-group-section chrono-saga-section";
+        section.innerHTML = `
+          <div class="phase-header-divider ${meta.cls}">
+            <div class="phase-header-title-group">
+              <span class="phase-badge-pill">${meta.icon} ${meta.badge} • RELEASED</span>
+              <h2 class="phase-section-title">${sagaName.toUpperCase()} — CHRONOLOGICAL</h2>
+            </div>
+            <div class="phase-movie-count">${group.length} RELEASED</div>
           </div>
-          <div class="phase-movie-count">${filteredMovies.length} TITLES</div>
-        </div>
-      `;
-      const gridDiv = document.createElement("div");
-      gridDiv.className = "movies-grid";
-      filteredMovies.forEach((movie) => gridDiv.appendChild(this.createMovieCard(movie)));
-      chronoSection.appendChild(gridDiv);
-      this.gridContainer.appendChild(chronoSection);
+        `;
+        const gridDiv = document.createElement("div");
+        gridDiv.className = "movies-grid";
+        group.forEach((movie) => gridDiv.appendChild(this.createMovieCard(movie)));
+        section.appendChild(gridDiv);
+        this.gridContainer.appendChild(section);
+      });
+
+      // Upcoming / Not Yet Released movies strictly separated at the bottom
+      if (upcoming.length > 0) {
+        const upcomingBanner = document.createElement("div");
+        upcomingBanner.className = "upcoming-chrono-separator";
+        upcomingBanner.innerHTML = `
+          <div class="upcoming-sep-left">
+            <span class="sw-coming-pill">⏳ NOT YET RELEASED</span>
+            <span class="upcoming-sep-text">UPCOMING RELEASES — SEPARATED FROM RELEASED TIMELINE</span>
+          </div>
+          <span class="phase-movie-count">${upcoming.length} UPCOMING</span>
+        `;
+        this.gridContainer.appendChild(upcomingBanner);
+
+        SAGA_ORDER.forEach((sagaName) => {
+          const group = upcoming.filter((m) => m.saga === sagaName).sort((a, b) => a.chronoOrder - b.chronoOrder);
+          if (group.length === 0) return;
+          const meta = SAGA_META[sagaName] || { icon: "⏳", badge: sagaName.toUpperCase(), cls: "" };
+          const section = document.createElement("section");
+          section.className = "phase-group-section chrono-saga-section upcoming-saga-section";
+          section.innerHTML = `
+            <div class="phase-header-divider upcoming-section-divider ${meta.cls}">
+              <div class="phase-header-title-group">
+                <span class="phase-badge-pill">⏳ ${meta.badge} • UPCOMING</span>
+                <h2 class="phase-section-title">${sagaName.toUpperCase()} — COMING SOON</h2>
+              </div>
+              <div class="phase-movie-count">${group.length} UPCOMING</div>
+            </div>
+          `;
+          const gridDiv = document.createElement("div");
+          gridDiv.className = "movies-grid";
+          group.forEach((movie) => gridDiv.appendChild(this.createMovieCard(movie)));
+          section.appendChild(gridDiv);
+          this.gridContainer.appendChild(section);
+        });
+      }
       return;
     }
 

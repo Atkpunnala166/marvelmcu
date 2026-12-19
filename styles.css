@@ -4608,6 +4608,102 @@ body::before {
   }
 }
 
+/* ═══════════════════════════════════════════
+   CHRONOLOGICAL SAGA LABELS & UPCOMING SEPARATOR
+   ═══════════════════════════════════════════ */
+.card-saga-tag {
+  display: inline-block;
+  font-family: var(--font-tech);
+  font-size: 0.54rem;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-bottom: 0.28rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #e8e2ff;
+  background: rgba(123, 47, 247, 0.22);
+}
+
+.card-saga-tag.saga-infinity {
+  color: #7ee8ff;
+  background: rgba(0, 180, 216, 0.14);
+  border-color: rgba(0, 180, 216, 0.4);
+}
+
+.card-saga-tag.saga-multiverse {
+  color: #e0b3ff;
+  background: rgba(177, 74, 237, 0.16);
+  border-color: rgba(177, 74, 237, 0.45);
+}
+
+.card-saga-tag.saga-mutant {
+  color: #ffd166;
+  background: rgba(255, 190, 11, 0.14);
+  border-color: rgba(255, 190, 11, 0.42);
+}
+
+.saga-header-infinity {
+  border-left-color: #00b4d8 !important;
+}
+
+.saga-header-multiverse {
+  border-left-color: #b14aed !important;
+}
+
+.saga-header-mutant {
+  border-left-color: #ffbe0b !important;
+}
+
+.upcoming-chrono-separator {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 2rem 0 1.15rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 190, 11, 0.55);
+  background: linear-gradient(135deg, rgba(255, 190, 11, 0.12), rgba(14, 12, 24, 0.92));
+}
+
+.upcoming-sep-left {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.upcoming-sep-text {
+  font-family: var(--font-heading);
+  font-size: 0.9rem;
+  letter-spacing: 0.9px;
+  color: #ffe082;
+}
+
+.upcoming-section-divider {
+  background: linear-gradient(90deg, rgba(255, 190, 11, 0.12), rgba(20, 16, 32, 0.65)) !important;
+  border-color: rgba(255, 190, 11, 0.35) !important;
+}
+
+@media (max-width: 768px) {
+  .card-saga-tag {
+    font-size: 0.48rem;
+    padding: 1px 5px;
+    margin-bottom: 0.2rem;
+  }
+  .upcoming-chrono-separator {
+    margin: 1.4rem 0 0.85rem;
+    padding: 0.65rem 0.75rem;
+    gap: 0.45rem;
+  }
+  .upcoming-sep-text {
+    font-size: 0.72rem;
+    letter-spacing: 0.5px;
+  }
+}
+
 
 
 
