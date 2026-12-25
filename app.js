@@ -1952,4 +1952,81 @@ class MCUApp {
 // Initialize Application on DOM Ready
 document.addEventListener("DOMContentLoaded", () => {
   window.mcuApp = new MCUApp();
+  initCinematicPosterBackground();
 });
+
+// GPU-Accelerated, Low-Lag Alternating Zoom-In / Zoom-Out Poster Background
+function initCinematicPosterBackground() {
+  const container = document.getElementById("cinematicBg");
+  if (!container || typeof mcuMovies === "undefined") return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const layers = container.querySelectorAll(".cinematic-bg-layer");
+  if (layers.length < 2) return;
+
+  // Curated pool: released HD JPG posters only (crisp & fast to decode)
+  const pool = [...new Set(
+    mcuMovies
+      .filter((m) => m.posterUrl && /\.jpe?g$/i.test(m.posterUrl) && !(m.rating && m.rating.toLowerCase().includes("upcoming")))
+      .map((m) => m.posterUrl)
+  )];
+  if (pool.length === 0) return;
+
+  // Fisher-Yates shuffle for variety each load
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  let currentIdx = 0;
+  let activeLayer = 0;
+  let zoomInNext = true;
+  let timerId = null;
+
+  const showSlide = (idx) => {
+    const url = pool[idx];
+    const nextLayerIdx = activeLayer === 0 ? 1 : 0;
+    const incoming = layers[nextLayerIdx];
+    const outgoing = layers[activeLayer];
+
+    const preloader = new Image();
+    preloader.onload = () => {
+      incoming.classList.remove("kb-zoom-in", "kb-zoom-out", "is-visible");
+      incoming.style.backgroundImage = `url("${url}")`;
+      // Force reflow once per 6.5s swap so CSS animation restarts cleanly
+      void incoming.offsetWidth;
+      incoming.classList.add(zoomInNext ? "kb-zoom-in" : "kb-zoom-out", "is-visible");
+      outgoing.classList.remove("is-visible");
+
+      activeLayer = nextLayerIdx;
+      zoomInNext = !zoomInNext;
+    };
+    preloader.src = url;
+  };
+
+  // Start immediately with first poster, then alternate zoom-in/out every 6.5s
+  showSlide(currentIdx);
+
+  const startLoop = () => {
+    if (timerId) return;
+    timerId = setInterval(() => {
+      if (document.hidden) return;
+      currentIdx = (currentIdx + 1) % pool.length;
+      showSlide(currentIdx);
+    }, 6500);
+  };
+
+  const stopLoop = () => {
+    if (timerId) {
+      clearInterval(timerId);
+      timerId = null;
+    }
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  });
+
+  startLoop();
+}
