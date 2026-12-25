@@ -3508,11 +3508,20 @@ body::before {
 .main-title {
   font-size: clamp(1.9rem, 4.4vw, 3.35rem);
   letter-spacing: 3px;
-  animation: none;
-  background: linear-gradient(135deg, #ffffff 0%, #d8c8ff 55%, #ffd166 100%);
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    var(--vivid-violet) 20%,
+    var(--magenta-neon) 40%,
+    var(--molten-gold) 60%,
+    var(--sky-cyan) 80%,
+    #ffffff 100%
+  );
+  background-size: 200% auto;
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+  animation: title-shimmer 5s linear infinite;
 }
 
 .subtitle {
