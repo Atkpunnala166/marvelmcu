@@ -129,7 +129,8 @@ function Get-MimeType([string]$filePath) {
         ".html" { return "text/html; charset=utf-8" }
         ".css"  { return "text/css; charset=utf-8" }
         ".js"   { return "application/javascript; charset=utf-8" }
-        ".json" { return "application/json; charset=utf-8" }
+        ".json"        { return "application/json; charset=utf-8" }
+        ".webmanifest" { return "application/manifest+json; charset=utf-8" }
         ".svg"  { return "image/svg+xml" }
         ".png"  { return "image/png" }
         ".jpg"  { return "image/jpeg" }

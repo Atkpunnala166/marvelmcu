@@ -148,6 +148,34 @@ body::before {
   box-shadow: 0 0 18px var(--glow-purple), inset 0 0 20px rgba(123, 47, 247, 0.08);
 }
 
+.hud-brand-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 8px rgba(239, 35, 60, 0.7));
+}
+
+.hero-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+}
+
+.hero-brand-logo {
+  width: clamp(92px, 14vw, 134px);
+  height: clamp(92px, 14vw, 134px);
+  object-fit: contain;
+  filter: drop-shadow(0 0 20px rgba(239, 35, 60, 0.55)) drop-shadow(0 0 38px rgba(123, 47, 247, 0.35));
+  transition: transform 0.35s ease, filter 0.35s ease;
+}
+
+.hero-brand-logo:hover {
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 26px rgba(239, 35, 60, 0.8)) drop-shadow(0 0 48px rgba(255, 190, 11, 0.35));
+}
+
 .pulse-dot {
   width: 8px;
   height: 8px;
