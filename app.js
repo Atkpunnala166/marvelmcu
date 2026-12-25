@@ -7,6 +7,8 @@ class MCUApp {
     this.activePhase = "all";
     this.activeSort = "release";
     this.searchQuery = "";
+    this.showUnreleased = false;
+    this._modalHistoryPushed = false;
     this.serverAvailable = false;
 
     // User Accounts State
@@ -25,6 +27,7 @@ class MCUApp {
     this.searchInput = document.getElementById("searchInput");
     this.phaseTabs = document.querySelectorAll(".phase-tab");
     this.sortBtns = document.querySelectorAll(".sort-btn");
+    this.toggleUnreleasedBtn = document.getElementById("toggleUnreleasedBtn");
     this.progressBarInner = document.getElementById("progressBarInner");
     this.watchedCounter = document.getElementById("watchedCounter");
     this.progressPercent = document.getElementById("progressPercent");
@@ -1267,6 +1270,18 @@ class MCUApp {
       });
     }
 
+    if (this.toggleUnreleasedBtn) {
+      this.toggleUnreleasedBtn.addEventListener("click", () => {
+        this.toggleUnreleasedMovies(true);
+      });
+    }
+
+    window.addEventListener("popstate", () => {
+      if (this.modalOverlay && this.modalOverlay.classList.contains("active")) {
+        this.closeModal(true);
+      }
+    });
+
     if (this.closeCelebrationBtn) {
       this.closeCelebrationBtn.addEventListener("click", () => this.closeCelebration());
     }
@@ -1618,9 +1633,69 @@ class MCUApp {
     return card;
   }
 
+  getUnreleasedCount() {
+    return this.movies.filter((m) => this.isUpcomingMovie(m) && m.id !== "avengers-secret-wars").length;
+  }
+
+  updateUnreleasedToggleUI() {
+    if (!this.toggleUnreleasedBtn) return;
+    const count = this.getUnreleasedCount();
+    this.toggleUnreleasedBtn.setAttribute("aria-pressed", String(this.showUnreleased));
+    this.toggleUnreleasedBtn.classList.toggle("is-active", this.showUnreleased);
+    this.toggleUnreleasedBtn.innerHTML = this.showUnreleased
+      ? `🙈 HIDE UNRELEASED &amp; PREDICTIONS (${count})`
+      : `🔮 SHOW UNRELEASED &amp; PREDICTIONS (${count})`;
+  }
+
+  toggleUnreleasedMovies(scrollToSection = false) {
+    this.playSound("click");
+    this.showUnreleased = !this.showUnreleased;
+    this.updateUnreleasedToggleUI();
+    this.render();
+    if (this.showUnreleased && scrollToSection) {
+      setTimeout(() => {
+        const anchor = document.getElementById("unreleasedSectionAnchor");
+        if (anchor) {
+          anchor.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 60);
+    }
+  }
+
+  createBottomUnreleasedCta() {
+    const count = this.getUnreleasedCount();
+    const box = document.createElement("div");
+    box.className = "bottom-unreleased-cta";
+    box.innerHTML = `
+      <div class="bottom-cta-text">
+        <span class="sw-coming-pill">🔮 UPCOMING &amp; PREDICTIONS</span>
+        <strong>Want to explore ${count} unreleased &amp; prediction movies?</strong>
+        <span>Avengers: Secret Wars is pinned at the top. Click below to reveal the full upcoming &amp; Mutant Saga slate.</span>
+      </div>
+      <button type="button" class="unreleased-cta-btn">🔮 SHOW UNRELEASED &amp; PREDICTIONS (${count})</button>
+    `;
+    const btn = box.querySelector(".unreleased-cta-btn");
+    if (btn) {
+      btn.addEventListener("click", () => {
+        this.toggleUnreleasedMovies(true);
+      });
+    }
+    return box;
+  }
+
   render() {
     this.updateProgressDashboard();
-    const filteredMovies = this.getFilteredAndSortedMovies();
+    this.updateUnreleasedToggleUI();
+    let filteredMovies = this.getFilteredAndSortedMovies();
+
+    // Hide unreleased/prediction movies by default in All Movies (Secret Wars stays visible in top spotlight)
+    const shouldFilterUnreleased = this.activePhase === "all" && !this.searchQuery && !this.showUnreleased;
+    const hiddenUnreleased = shouldFilterUnreleased
+      ? filteredMovies.filter((m) => this.isUpcomingMovie(m) && m.id !== "avengers-secret-wars")
+      : [];
+    if (shouldFilterUnreleased) {
+      filteredMovies = filteredMovies.filter((m) => !this.isUpcomingMovie(m));
+    }
 
     this.gridContainer.innerHTML = "";
 
@@ -1697,6 +1772,7 @@ class MCUApp {
       // Upcoming / Not Yet Released movies strictly separated at the bottom
       if (upcoming.length > 0) {
         const upcomingBanner = document.createElement("div");
+        upcomingBanner.id = "unreleasedSectionAnchor";
         upcomingBanner.className = "upcoming-chrono-separator";
         upcomingBanner.innerHTML = `
           <div class="upcoming-sep-left">
@@ -1728,6 +1804,8 @@ class MCUApp {
           section.appendChild(gridDiv);
           this.gridContainer.appendChild(section);
         });
+      } else if (hiddenUnreleased.length > 0) {
+        this.gridContainer.appendChild(this.createBottomUnreleasedCta());
       }
       return;
     }
@@ -1750,6 +1828,9 @@ class MCUApp {
       filteredMovies.forEach((movie) => gridDiv.appendChild(this.createMovieCard(movie)));
       latestSection.appendChild(gridDiv);
       this.gridContainer.appendChild(latestSection);
+      if (hiddenUnreleased.length > 0) {
+        this.gridContainer.appendChild(this.createBottomUnreleasedCta());
+      }
       return;
     }
 
@@ -1780,6 +1861,9 @@ class MCUApp {
 
       const groupSection = document.createElement("section");
       groupSection.className = "phase-group-section";
+      if (isUnconfirmed && !document.getElementById("unreleasedSectionAnchor")) {
+        groupSection.id = "unreleasedSectionAnchor";
+      }
 
       groupSection.innerHTML = `
         <div class="phase-header-divider ${isUnconfirmed ? 'unconfirmed-phase-header' : ''}">
@@ -1800,6 +1884,10 @@ class MCUApp {
       groupSection.appendChild(gridDiv);
       this.gridContainer.appendChild(groupSection);
     });
+
+    if (hiddenUnreleased.length > 0) {
+      this.gridContainer.appendChild(this.createBottomUnreleasedCta());
+    }
   }
 
   openModal(movie) {
@@ -1927,7 +2015,13 @@ class MCUApp {
 
     this.updateModalWatchBtn(movie.id);
     this.modalOverlay.classList.add("active");
-    document.body.style.overflow = "hidden";
+    document.body.classList.add("modal-open");
+    if (!this._modalHistoryPushed) {
+      try {
+        history.pushState({ mcuModal: true }, "");
+        this._modalHistoryPushed = true;
+      } catch {}
+    }
   }
 
   updateModalWatchBtn(movieId) {
@@ -1939,12 +2033,21 @@ class MCUApp {
     }
   }
 
-  closeModal() {
+  closeModal(fromPopState = false) {
     if (this.modalOverlay) {
       this.modalOverlay.classList.remove("active");
-      document.body.style.overflow = "auto";
+      document.body.classList.remove("modal-open");
+      document.body.style.overflow = "";
       this.currentActiveMovieId = null;
       this.activeMovieForModal = null;
+      if (this._modalHistoryPushed) {
+        this._modalHistoryPushed = false;
+        if (!fromPopState) {
+          try {
+            history.back();
+          } catch {}
+        }
+      }
     }
   }
 }
@@ -1989,19 +2092,28 @@ function initCinematicPosterBackground() {
     const incoming = layers[nextLayerIdx];
     const outgoing = layers[activeLayer];
 
-    const preloader = new Image();
-    preloader.onload = () => {
+    const applyLayer = () => {
       incoming.classList.remove("kb-zoom-in", "kb-zoom-out", "is-visible");
       incoming.style.backgroundImage = `url("${url}")`;
-      // Force reflow once per 6.5s swap so CSS animation restarts cleanly
+      // Force reflow once per swap so CSS animation restarts cleanly
       void incoming.offsetWidth;
       incoming.classList.add(zoomInNext ? "kb-zoom-in" : "kb-zoom-out", "is-visible");
       outgoing.classList.remove("is-visible");
-
       activeLayer = nextLayerIdx;
       zoomInNext = !zoomInNext;
     };
+
+    const preloader = new Image();
+    preloader.onload = applyLayer;
+    preloader.onerror = () => {
+      // Skip broken poster smoothly
+      currentIdx = (currentIdx + 1) % pool.length;
+    };
     preloader.src = url;
+    if (preloader.complete && preloader.naturalWidth > 0) {
+      preloader.onload = null;
+      applyLayer();
+    }
   };
 
   // Start immediately with first poster, then alternate zoom-in/out every 6.5s

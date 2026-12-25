@@ -12,7 +12,7 @@
   <meta name="description" content="Explore the complete Marvel Cinematic Universe (MCU) movie timeline in release and chronological order across Phase 1 to Phase 6 with full movie details, heroes, infinity stone lore, and watch tracker.">
   
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=36.0">
+  <link rel="stylesheet" href="styles.css?v=37.0">
   <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- EmailJS Browser SDK (for Email OTP verification on static hosting) -->
@@ -158,6 +158,7 @@
           <button class="sort-btn" data-sort="chrono">CHRONO</button>
           <button class="sort-btn" data-sort="latest">LATEST</button>
         </div>
+        <button id="toggleUnreleasedBtn" type="button" class="unreleased-toggle-btn" aria-pressed="false">🔮 SHOW UNRELEASED &amp; PREDICTIONS</button>
       </div>
 
       <!-- Phase & Saga Navigation Tabs -->
@@ -309,7 +310,10 @@
   <!-- FUTURISTIC ZERO-SCROLL MOVIE DETAIL HUD MODAL -->
   <div id="modalOverlay" class="modal-overlay">
     <div class="modal-card futuristic-hud-modal">
-      <button id="modalCloseBtn" class="modal-close-btn" aria-label="Close modal">&times;</button>
+      <button id="modalCloseBtn" class="modal-close-btn" aria-label="Close modal">
+        <span class="modal-close-text">← BACK</span>
+        <span class="modal-close-x">&times;</span>
+      </button>
 
       <!-- COL 1: POSTER + ACTIONS + PLATFORMS -->
       <div class="modal-poster-col">
@@ -463,12 +467,12 @@
   <!-- BOTTOM TOAST NOTIFICATION (Telegram Auto-Copy) -->
   <div id="telegramToast" class="telegram-toast" role="status" aria-live="polite"></div>
 
-  <!-- JavaScript Modules with Cache Busting v36.0 -->
+  <!-- JavaScript Modules with Cache Busting v37.0 -->
   <script src="google-config.js?v=29.0"></script>
   <script src="email-config.js?v=31.1"></script>
   <script src="telegram-config.js?v=35.0"></script>
   <script src="data.js?v=34.0"></script>
   <script src="posters.js?v=29.0"></script>
-  <script src="app.js?v=36.0"></script>
+  <script src="app.js?v=37.0"></script>
 </body>
 </html>
