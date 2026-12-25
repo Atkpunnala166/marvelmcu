@@ -1,9 +1,9 @@
-// Telegram Group / Bot Integration Configuration
-// Ready for linking a movie request / auto-type group flow later.
-// - groupUrl: Public or invite link to your Telegram group (e.g. "https://t.me/your_group")
-// - botUsername: Optional Telegram bot username without '@' (e.g. "your_movie_bot")
+// Telegram Group Integration Configuration (Option 3: Group Link + Auto-Copy)
+// Replace groupUrl below with your exact Telegram group link if different:
+// e.g. "https://t.me/atkmovie" or an invite link "https://t.me/+xxxxxxxx"
 window.MCU_TELEGRAM_CONFIG = {
-  groupUrl: "",
+  groupUrl: "https://t.me/atkmovie",
+  buttonLabel: "Movie Update",
   botUsername: "",
   enabled: true
 };

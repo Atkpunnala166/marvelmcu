@@ -1307,46 +1307,74 @@ class MCUApp {
     });
   }
 
+  showToast(message, durationMs = 3400) {
+    let toast = document.getElementById("telegramToast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.id = "telegramToast";
+      toast.className = "telegram-toast";
+      toast.setAttribute("role", "status");
+      toast.setAttribute("aria-live", "polite");
+      document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("show");
+    if (this._toastTimer) clearTimeout(this._toastTimer);
+    this._toastTimer = setTimeout(() => {
+      toast.classList.remove("show");
+    }, durationMs);
+  }
+
+  async copyTextWithFallback(text) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {
+      // Fall through to execCommand fallback
+    }
+    try {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "fixed";
+      textarea.style.top = "-9999px";
+      textarea.style.left = "-9999px";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, textarea.value.length);
+      const ok = document.execCommand("copy");
+      document.body.removeChild(textarea);
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }
+
   async handleTelegramAction(movie, statusEl) {
     this.playSound("click");
     const title = movie && movie.title ? movie.title : "";
     const cfg = window.MCU_TELEGRAM_CONFIG || {};
     const groupUrl = String(cfg.groupUrl || "").trim();
-    const botUsername = String(cfg.botUsername || "").trim().replace(/^@/, "");
 
-    let copied = false;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText && title) {
-        await navigator.clipboard.writeText(title);
-        copied = true;
-      }
-    } catch {
-      // Clipboard may require HTTPS or gesture permission
-    }
+    const copied = await this.copyTextWithFallback(title);
 
-    if (botUsername) {
-      const url = `https://t.me/${encodeURIComponent(botUsername)}?text=${encodeURIComponent(title)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-      if (statusEl) {
-        statusEl.textContent = `✈️ Opening Telegram for "${title}"...`;
-      }
-      return;
+    const toastMessage = copied
+      ? "Movie name copied! Paste it in our Telegram group."
+      : `Opening Telegram group for "${title}"...`;
+
+    this.showToast(`✈️ ${toastMessage}`, 3600);
+    if (statusEl) {
+      statusEl.textContent = `✈️ ${toastMessage}`;
     }
 
     if (groupUrl) {
-      window.open(groupUrl, "_blank", "noopener,noreferrer");
-      if (statusEl) {
-        statusEl.textContent = copied
-          ? `✈️ "${title}" copied! Opening Telegram group...`
-          : `✈️ Opening Telegram group for "${title}"...`;
-      }
-      return;
-    }
-
-    if (statusEl) {
-      statusEl.textContent = copied
-        ? `✈️ "${title}" copied! Telegram group link integration coming soon.`
-        : `✈️ Telegram option ready for "${title}" — group link setup coming soon.`;
+      setTimeout(() => {
+        window.open(groupUrl, "_blank", "noopener,noreferrer");
+      }, 1000);
     }
   }
 

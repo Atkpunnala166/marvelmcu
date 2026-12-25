@@ -12,7 +12,7 @@
   <meta name="description" content="Explore the complete Marvel Cinematic Universe (MCU) movie timeline in release and chronological order across Phase 1 to Phase 6 with full movie details, heroes, infinity stone lore, and watch tracker.">
   
   <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="styles.css?v=34.0">
+  <link rel="stylesheet" href="styles.css?v=35.0">
   <!-- Google Identity Services -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <!-- EmailJS Browser SDK (for Email OTP verification on static hosting) -->
@@ -101,7 +101,7 @@
         <div class="doomsday-actions">
           <button id="doomsdayDetailsBtn" class="doomsday-details-btn">DETAILS &rarr;</button>
           <a href="https://youtu.be/irVNGjRFZGk?si=_wYgvJ1YVT-DwyKP" target="_blank" rel="noopener noreferrer" class="doomsday-trailer-btn">▶ TRAILER</a>
-          <button id="doomsdayTelegramBtn" type="button" class="telegram-action-btn">✈️ TELEGRAM</button>
+          <button id="doomsdayTelegramBtn" type="button" class="telegram-action-btn">✈️ MOVIE UPDATE</button>
         </div>
         <div id="spotlightTelegramStatus" class="telegram-inline-status"></div>
       </div>
@@ -144,7 +144,7 @@
       <div class="search-sort-bar">
         <div class="search-box-wrapper">
           <span class="search-icon">🔍</span>
-          <input type="text" id="searchInput" class="search-input" placeholder="Search movie title, hero, director (open any movie for Telegram &amp; details)...">
+          <input type="text" id="searchInput" class="search-input" placeholder="Search movie title, hero, director (open any movie for updates &amp; details)...">
         </div>
         <div class="sort-toggle-group">
           <button class="sort-btn active" data-sort="release">RELEASE</button>
@@ -322,7 +322,7 @@
             </a>
             <button id="modalTelegramBtn" type="button" class="modal-media-btn telegram-btn">
               <span class="btn-icon">✈️</span>
-              <span>TELEGRAM</span>
+              <span>MOVIE UPDATE</span>
             </button>
           </div>
           <div id="modalTelegramStatus" class="telegram-inline-status"></div>
@@ -453,12 +453,15 @@
   <!-- CONFETTI PARTY POPPER CANVAS OVERLAY -->
   <canvas id="celebrationCanvas" class="celebration-canvas"></canvas>
 
-  <!-- JavaScript Modules with Cache Busting v34.0 -->
+  <!-- BOTTOM TOAST NOTIFICATION (Telegram Auto-Copy) -->
+  <div id="telegramToast" class="telegram-toast" role="status" aria-live="polite"></div>
+
+  <!-- JavaScript Modules with Cache Busting v35.0 -->
   <script src="google-config.js?v=29.0"></script>
   <script src="email-config.js?v=31.1"></script>
-  <script src="telegram-config.js?v=29.0"></script>
+  <script src="telegram-config.js?v=35.0"></script>
   <script src="data.js?v=34.0"></script>
   <script src="posters.js?v=29.0"></script>
-  <script src="app.js?v=34.0"></script>
+  <script src="app.js?v=35.0"></script>
 </body>
 </html>
